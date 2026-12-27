@@ -1,8 +1,8 @@
-// Wątek w tle: z modelu (js/modele/*.bin) losuje równo rozłożone drobiny i liczy im światło.
+// Wątek w tle: z modelu (js/modele/*.js) losuje równo rozłożone drobiny i liczy im światło.
 // Wynik dla każdej drobiny: położenie, normalna, kolor (8+8+8 bitów) oraz cień, zacienienie szczelin, odbite światło i świecenie (4 × 6 bitów).
 const FL=-1.5,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));let sd=7;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pak=(r,g,b)=>Math.round(cl(r,0,255))+256*Math.round(cl(g,0,255))+65536*Math.round(cl(b,0,255)),pak6=(a,b,c,d)=>{const q=v=>Math.round(cl(v)*63);return q(a)+64*q(b)+4096*q(c)+262144*q(d)};
-async function model(u){const od=await fetch(u);if(!od.ok)throw Error(od.status+' '+u);const B=await od.arrayBuffer(),L=new DataView(B).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,L)));let o=4+L;
+async function model(u){const B=Uint8Array.from(atob((await import(u)).default),c=>c.charCodeAt(0)).buffer,L=new DataView(B).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,L)));let o=4+L;
  for(const p of h.p){p.v=new Int16Array(B.slice(o,o+p.n*6));o+=p.n*6}for(const p of h.p){p.i=new Uint16Array(B.slice(o,o+p.f*6));o+=p.f*6}for(const p of h.p)if(p.img){p.pal=new Uint8Array(B,o,384);o+=384;p.pix=new Uint8Array(B,o,p.img[0]*p.img[1]);o+=p.img[0]*p.img[1]}return h}
 // znak: granat, fiolet, róż
 const znak=x=>{const t=cl(x*.31+.5),a=[38,92,255],b=[112,58,246],c=[226,52,226],m=(p,q,k)=>p.map((v,i)=>v+(q[i]-v)*k);return t<.5?m(a,b,t*2):m(b,c,t*2-1)};
@@ -42,6 +42,6 @@ export async function policz({k,url,N,L,R,sq}){try{let D,r=.0095,O=null;if(url){
  // podobne położenie w kolejnych kształtach daje płynące strugi zamiast wybuchu
  const w=new Float32Array(N),ix=new Uint32Array(N);for(let i=0;i<N;i++){const o=i*12;w[i]=Math.atan2(D[o+2]+.3,D[o])*.8+D[o+1]*.9+rnd()*.55;ix[i]=i}ix.sort((a,b)=>w[a]-w[b]);
  const P=new Float32Array(N*4),Q=new Float32Array(N*4);for(let i=0;i<N;i++){const j=ix[i],o=j*12;P.set([D[o],D[o+1],D[o+2],pak(D[o+6],D[o+7],D[o+8])],i*4);const e=D[o+10]?1:D[o+9]*.95;Q.set([D[o+3],D[o+4],D[o+5],O?pak6(O[j*3],O[j*3+1],O[j*3+2],e):pak6(.8,1,0,0)],i*4)}
- return{k,P,Q,r}}catch(e){return{k,err:String(e)}}}
+ return{k,P,Q,r}}catch(e){return{k,err:String(e?.stack||e)}}}
 
 if(typeof document==='undefined'&&typeof self!=='undefined')self.onmessage=async({data})=>{const d=await policz(data);self.postMessage(d,d.P?[d.P.buffer,d.Q.buffer]:[])};
