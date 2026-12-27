@@ -1,14 +1,14 @@
 const $=s=>document.querySelector(s),cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const secs=[...document.querySelectorAll('.st')],views=secs.map(s=>s.firstElementChild),blue=$('#blue'),bul=$('.bul'),end=$('.end'),rib=$('#rib path');
-let S=null;try{const [{start},svg]=await Promise.all([import('/js/scena.js'),Promise.resolve($('#mk').textContent)]);S=await start($('#sc'),{svg,still:!!window.__still});window.__S=S}catch(e){console.error(e);document.body.classList.add('flat')}
+let S=null;try{const {start}=await import('/js/scena.js');S=await start($('#sc'),{still:!!window.__still});window.__S=S}catch(e){console.error(e);document.body.classList.add('flat')}
 // wiersze nagłówków wysuwają się spod krawędzi, tak jak łamie je przeglądarka
 const heads=[...document.querySelectorAll('.st h1,.st h2')].map(h=>({h,html:h.innerHTML,i:secs.indexOf(h.closest('.st'))}));
 function lines(){for(const o of heads){const{h}=o;h.innerHTML=o.html;const tw=document.createTreeWalker(h,4),rows=[];let n;while(n=tw.nextNode()){for(const m of n.data.matchAll(/[^ \n]+/g)){const r=document.createRange();r.setStart(n,m.index);r.setEnd(n,m.index+m[0].length);const y=r.getClientRects()[0]?.top??0,l=rows.at(-1);if(l&&Math.abs(l.y-y)<8)l.w.push(m[0]);else rows.push({y,w:[m[0]]})}}
  h.replaceChildren(...rows.map((r,k)=>{const a=document.createElement('span'),b=document.createElement('span');a.className='ln';b.textContent=r.w.join(' ')+' ';a.append(b);return a}));o.l=[...h.querySelectorAll('.ln>span')]}}
 if(S&&!calm){await document.fonts.ready;lines();let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw){lw=innerWidth;lines()}})}
 // tkanina łóżka
-const TK=[['Szaroniebieska','#838a8f',.62,.76,.95],['Beżowa','#d1c5b9',1.12,.93,.76],['Butelkowa zieleń','#2f5a4a',.24,.66,.46],['Grafitowa','#4a4d55',.3,.33,.42]];const sw=$('.sw');
-sw.innerHTML=TK.map((t,i)=>`<button type="button" aria-label="${t[0]}" aria-pressed="${!i}" style="--k:${t[1]}"></button>`).join('');[...sw.children].forEach((b,i)=>b.onclick=()=>{[...sw.children].forEach(x=>x.setAttribute('aria-pressed',x===b));S&&S.tkanina(...TK[i].slice(2))});if(!S)sw.hidden=true;
+const TK=[['Szaroniebieska','#838a8f'],['Beżowa','#d1c5b9'],['Butelkowa zieleń','#2f5a4a'],['Grafitowa','#4a4d55']];const sw=$('.sw');
+sw.innerHTML=TK.map((t,i)=>`<button type="button" aria-label="${t[0]}" aria-pressed="${!i}" style="--k:${t[1]}"></button>`).join('');[...sw.children].forEach((b,i)=>b.onclick=()=>{[...sw.children].forEach(x=>x.setAttribute('aria-pressed',x===b));S&&S.tkanina(TK[i][1])});if(!S)sw.hidden=true;
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();const y=t.getBoundingClientRect().top+scrollY,to=t===end?document.body.scrollHeight:t.classList.contains('st')&&t!==secs[0]?y+innerHeight*.35:y;scrollTo({top:to,behavior:calm?'auto':'smooth'});history.replaceState(null,'',a.getAttribute('href'))});
 // formularz: bez przeładowania strony; gdy skrypt nie działa, wysyła się zwykłym sposobem
 const fo=$('#form'),st=$('#stan'),bt=fo.querySelector('button');fo.addEventListener('submit',async e=>{e.preventDefault();if(bt.disabled)return;bt.disabled=true;st.textContent='Wysyłam...';
