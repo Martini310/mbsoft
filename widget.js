@@ -1,9 +1,9 @@
 /*!
  * MB Soft: badge for client website footers.
- * Usage and options: https://mbsoft.pl/widget.html
+ * Usage and options: https://www.mbsoft.pl/widget.html
  *
- * <mbsoft-badge><a href="https://mbsoft.pl/" target="_blank" rel="nofollow noopener">Realizacja: MB Soft</a></mbsoft-badge>
- * <script src="https://mbsoft.pl/widget.js" async></script>
+ * <mbsoft-badge><a href="https://www.mbsoft.pl/" target="_blank" rel="nofollow noopener">Realizacja: MB Soft</a></mbsoft-badge>
+ * <script src="https://www.mbsoft.pl/widget.js" async></script>
  *
  * The plain link inside the element stays in place whenever this script cannot run.
  * No cookies, no tracking, no further requests.
@@ -11,7 +11,7 @@
 (() => {
   if (!window.customElements || customElements.get('mbsoft-badge')) return;
 
-  const HOME = 'https://mbsoft.pl/';
+  const HOME = 'https://www.mbsoft.pl/';
   const LABELS = { pl: 'Realizacja', en: 'Made by' };
   const NEW_TAB = { pl: 'otwiera si\u0119 w nowej karcie', en: 'opens in a new tab' };
   const THEMES = ['light', 'dark', 'white', 'black'];
