@@ -13,10 +13,14 @@ export async function start(cv,opt={}){
  const sc=new T.Scene,cam=new T.PerspectiveCamera(38,1,.05,60);
  const K=12,MK=12,TX=[],rq={},N=W*W,tex=a=>{const t=new T.DataTexture(a,W,W,T.RGBAFormat,T.FloatType);t.needsUpdate=true;return t};
  // kształty powstają w osobnym wątku, więc przewijanie się nie zacina
- const wk=[0,1].map(()=>new Worker(new URL('./ksztalty.js',import.meta.url),{type:'module'})),busy=[0,0],que=[];
- const pcha=()=>{for(const i of[0,1])if(!busy[i]&&que.length){const k=que.shift();busy[i]=1;const a=k===MK?0:J[k].r,c=Math.cos(a),q=Math.sin(a),l=k===MK?KEY:J[k].L||KEY;wk[i].postMessage({k,N,url:MOD[k]?new URL('./modele/'+MOD[k]+'.bin',import.meta.url).href:null,R:CH[k]?.[0],sq:CH[k]?.[1],L:k===MK?KEY:[l[0]*c-l[2]*q,l[1],l[0]*q+l[2]*c]})}};
+ // gdy przeglądarka nie uruchomi wątku, liczymy to samo na stronie
+ const zapas=i=>({postMessage:async m=>{const{policz}=await import('./ksztalty.js');await new Promise(o=>setTimeout(o,30));odbior(i,await policz(m))}}),wk=[0,1].map(i=>{try{return new Worker(new URL('./ksztalty.js',import.meta.url),{type:'module',credentials:'same-origin'})}catch{return zapas(i)}}),busy=[0,0],zad=[],pr={},que=[];
+ const pcha=()=>{for(const i of[0,1])if(!busy[i]&&que.length){const k=que.shift();busy[i]=1;const a=k===MK?0:J[k].r,c=Math.cos(a),q=Math.sin(a),l=k===MK?KEY:J[k].L||KEY;zad[i]={k,N,url:MOD[k]?new URL('./modele/'+MOD[k]+'.bin',import.meta.url).href:null,R:CH[k]?.[0],sq:CH[k]?.[1],L:k===MK?KEY:[l[0]*c-l[2]*q,l[1],l[0]*q+l[2]*c]};wk[i].postMessage(zad[i])}};
  const chce=(k,pilne)=>rq[k]||(rq[k]=new Promise(ok=>{rq['r'+k]=ok;pilne?que.unshift(k):que.push(k);pcha()}));
- wk.forEach((w,i)=>w.onmessage=({data:d})=>{busy[i]=0;if(d.err)console.error('scena',MOD[d.k],d.err);else TX[d.k]=[tex(d.P),tex(d.Q),d.r*(CH[d.k]?Math.sqrt(135424/N):1)];rq['r'+d.k]();pcha()});
+ const przelacz=i=>{if(!(wk[i] instanceof Worker))return;wk[i].terminate();wk[i]=zapas(i);if(busy[i])wk[i].postMessage(zad[i])};
+ function odbior(i,d){busy[i]=0;if(d.err){console.error('scena',MOD[d.k],d.err);if(!pr[d.k]){pr[d.k]=1;que.push(d.k);return pcha()}}else TX[d.k]=[tex(d.P),tex(d.Q),d.r*(CH[d.k]?Math.sqrt(135424/N):1)];rq['r'+d.k]();pcha()}
+ const pusty=[tex(new Float32Array(N*4)),tex(new Float32Array(N*4)),.01];
+ wk.forEach((w,i)=>{if(!(w instanceof Worker))return;let zyje=0;w.onmessage=({data})=>{zyje=1;odbior(i,data)};w.onerror=e=>{e.preventDefault?.();przelacz(i)};setTimeout(()=>zyje||przelacz(i),7000)});
  const KEY=[-.62,.78,.62];
  const U={PA:{value:null},PB:{value:null},QA:{value:null},QB:{value:null},kd:{value:V(...KEY)},amb:{value:1},t:{value:0},tp:{value:0},time:{value:0},ca:{value:0},cb:{value:0},za:{value:.007},zb:{value:.007},rot:{value:0},off:{value:V(0,0,0)},mir:{value:0},m:{value:V(0,0,9)},mf:{value:0},sz:{value:1},grad:{value:1},tint:{value:new T.Color(1,1,1)},cloth:{value:new T.Color('#838a8f')},core:{value:0},fog:{value:.1},lit:{value:1},eye:{value:V(0,0,0)}};
  const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);const id=new Float32Array(N),rn=new Float32Array(N*2);for(let i=0;i<N;i++){const j=Math.floor(rnd()*(i+1));id[i]=id[j];id[j]=i;rn[i*2]=rnd();rn[i*2+1]=rnd()}
@@ -106,17 +110,17 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  if(solo!=null){chce(1);chce(solo)}else{chce(1);chce(MK);chce(0);for(let k=2;k<K;k++)chce(k)}
  if(opt.still)await Promise.all(Object.keys(rq).filter(k=>+k>=0).map(k=>rq[k]));
  const v0=V(),v1=V(),ray=new T.Raycaster,pl=new T.Plane,mp=V(),ptr={x:9,y:9,cx:0,cy:0,f:0};addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=1-e.clientY/innerHeight*2;ptr.f=e.pointerType==='mouse'?1:.6},{passive:true});document.addEventListener('pointerleave',()=>ptr.f=0);
- let zag=1,lk=-1,lit=0,yaw=0,bed=null;let ps=0,time=3,intro=0,tpv=0,slow=0,cnt=0,ok=0;const L=(a,b,k,t)=>mix(a[k],b[k],t);
+ let wolno=false,zag=1,lk=-1,lit=0,yaw=0,bed=null;let ps=0,time=3,intro=0,tpv=0,slow=0,cnt=0,ok=0;const L=(a,b,k,t)=>mix(a[k],b[k],t);
  return{tkanina(k){bed=new T.Color(k)},frame(dt,target,vis){
-  if(!TX[1]||!TX[solo??MK])return;if(solo==null&&intro>.4&&!TX[0])dt=0;
+  const jest=!!(TX[1]&&TX[solo??MK]);swarm.visible=jest;ref.visible=jest&&!wolno;if(!jest||solo==null&&intro>.4&&!TX[0])dt=0;
   intro=calm?1:Math.min(1,intro+dt/(solo!=null?2600:6400));if(!vis){ps=target;return}
-  if(!opt.still&&++cnt>30){slow=mix(slow,dt,.05);if(slow>24&&cnt>90&&g.instanceCount===N){g.instanceCount=Math.round(N*.6);g2.instanceCount=N>>2;zag=1.22;cnt=0;slow=0}else if(slow>27&&cnt>90&&dpr>.75){dpr=Math.max(.75,dpr*.8);cnt=0;slow=0;size();if(dpr<1)ref.visible=false}}
+  if(!opt.still&&++cnt>30){slow=mix(slow,dt,.05);if(slow>24&&cnt>90&&g.instanceCount===N){g.instanceCount=Math.round(N*.6);g2.instanceCount=N>>2;zag=1.22;cnt=0;slow=0}else if(slow>27&&cnt>90&&dpr>.75){dpr=Math.max(.75,dpr*.8);cnt=0;slow=0;size();if(dpr<1)wolno=true}}
   if(!calm)time+=dt/1000;ps=Math.abs(target-ps)>1.6?target:mix(ps,target,calm?1:1-Math.pow(.0016,dt/1000));
   let i=Math.min(K-2,Math.floor(ps)),t=cl(ps-i),a=J[i],b=J[i+1];const c=ez(t);
   // wejście: chmura składa się w logo, logo przelewa się w twarz
   let ka=i,kb=i+1,u=t,gr=0;if(intro<1&&ps<.6){if(intro<.42){ka=1;kb=MK;u=ez(cl(intro/.42));gr=1}else{ka=MK;kb=0;u=ez(cl((intro-.58)/.42));gr=1-u;}U.ca.value=ka===1?1:0;U.cb.value=0}else{U.ca.value=a.m;U.cb.value=b.m}
   if(solo!=null){kb=solo;if(intro<1){ka=1;u=ez(intro)}else{ka=solo;u=0}U.ca.value=ka===1?1:J[solo].m;U.cb.value=J[solo].m}
-  if(ka!==lk){lk=ka;tpv=u}if(!TX[ka])chce(ka,1);if(!TX[kb])chce(kb,1);const A=TX[ka]||TX[kb]||TX[1],B=TX[kb]||A;U.za.value=A[2];U.zb.value=B[2];U.PA.value=A[0];U.QA.value=A[1];U.PB.value=B[0];U.QB.value=B[1];
+  if(ka!==lk){lk=ka;tpv=u}if(!TX[ka])chce(ka,1);if(!TX[kb])chce(kb,1);const A=TX[ka]||TX[kb]||TX[1]||pusty,B=TX[kb]||A;U.za.value=A[2];U.zb.value=B[2];U.PA.value=A[0];U.QA.value=A[1];U.PB.value=B[0];U.QB.value=B[1];
   U.tp.value=mix(tpv,u,.35);tpv=u;U.t.value=u;if(calm)U.tp.value=u;U.time.value=time;
   const sway=calm?0:Math.sin(time*.22)*.16;U.rot.value=mix(a.r,b.r,c)*(1-gr*.8)+(sway+ptr.cx*(ps<.9?.75:.42))*(1-mix(a.m,b.m,c));
   U.off.value.set(mix(a.o[0],b.o[0],c),mix(a.o[1],b.o[1],c)+(calm?0:Math.sin(time*.6)*.03*mix(a.g+a.m,b.g+b.m,c)),mix(a.o[2],b.o[2],c));
@@ -135,5 +139,5 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
   const F=(m,s,d,to)=>{m.uniforms.s.value=s.texture;m.uniforms.d.value.set(...d);run(m,to)};
   R.setRenderTarget(r0);R.clear();R.render(sc,cam);down.uniforms.k.value=1;F(down,r0,[1/r0.width,1/r0.height],b1);F(blur,b1,[1/b1.width,0],b2);F(blur,b2,[0,1/b1.height],b1);
   down.uniforms.k.value=0;F(down,b1,[1/b1.width,1/b1.height],b3);for(let n=0;n<2;n++){F(blur,b3,[(1+n)/b3.width,0],b4);F(blur,b4,[0,(1+n)/b3.height],b3)}
-  const o=comp.uniforms;o.s.value=r0.texture;o.a.value=b1.texture;o.b.value=b3.texture;o.t.value=calm?0:time%7;o.f.value=ez(cl(intro*2.5));run(comp,null)}}
+  const o=comp.uniforms;o.s.value=r0.texture;o.a.value=b1.texture;o.b.value=b3.texture;o.t.value=calm?0:time%7;o.f.value=calm?1:ez(cl((time-3)/1.6));run(comp,null)}}
 }
