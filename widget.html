@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widget do stopek MB Soft</title>
+<meta name="claude:search" content="Konfigurator podpisu MB Soft do stopek stron internetowych. Pokazuje animowane logo z linkiem na przykładowej stopce, pozwala zmienić tło, wersję, podpis i rozmiar oraz skopiować gotowy kod. Ciemna strona z podglądem na wielu tłach; footer badge, embed code generator.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050511;--field:#0F1123;--line:#2B2F4A;--ink:#fff;--soft:#B4BACB;--blue:#2E5CFF}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2{font-family:Poppins,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:26px}
+p{margin:12px 0 0;max-width:66ch;color:var(--soft)}
+header{padding-block:40px 28px}section{padding-block:36px}
+code{font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+
+.client{padding-block:36px 14px;transition:background-color .3s}
+.cols{display:flex;flex-wrap:wrap;gap:20px 64px;font-size:15px}
+.cols b{display:block;margin-bottom:4px}.cols span{display:block;opacity:.85}
+.base{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-top:28px;padding-top:12px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);font-size:14px}
+
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px;margin-top:28px}
+label{display:block;font-size:14px;color:var(--soft)}
+select,input{display:block;width:100%;height:44px;margin-top:6px;padding:0 12px;font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--blue)}
+:focus-visible{outline:2px solid #7EA0FF;outline-offset:2px}
+.code{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start;margin-top:16px;padding:14px;background:var(--field);border-radius:10px}
+pre{margin:0;padding:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+button{min-width:104px;height:44px;padding:0 18px;font:600 15px Inter,system-ui,sans-serif;color:#fff;background:var(--blue);border:0;border-radius:8px;cursor:pointer}
+button:hover{background:#1F4AE6}
+@media(max-width:600px){.code{grid-template-columns:1fr}button{width:100%}}
+.strip .in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding-block:14px;font-size:14px}
+dl{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px 28px;margin:20px 0 0}
+dt{font-weight:600}dd{margin:0;color:var(--soft)}
+@media(max-width:600px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:14px}}
+</style>
+</head>
+<body>
+<header class="in">
+  <h1>Widget do stopek MB Soft</h1>
+  <p>Podpis z animowanym logo i linkiem do mbsoft.pl. Ustaw wygląd, skopiuj kod i wklej go w stopce klienta.</p>
+</header>
+
+<div class="client" id="client">
+  <div class="in">
+    <div class="cols">
+      <div><b>Pracownia Dąb</b><span>Meble na wymiar</span></div>
+      <div><b>Oferta</b><span>Kuchnie</span><span>Szafy</span></div>
+      <div><b>Kontakt</b><span>Formularz</span><span>Dojazd</span></div>
+    </div>
+    <div class="base"><span>© Pracownia Dąb (przykładowy klient)</span><mbsoft-badge id="badge"><a href="https://mbsoft.pl/" target="_blank" rel="nofollow noopener">Realizacja: MB Soft</a></mbsoft-badge></div>
+  </div>
+</div>
+
+<main>
+<section class="in">
+  <form id="form">
+    <label>Tło stopki w podglądzie<select id="bg"></select></label>
+    <label>Kolory logo<select id="theme">
+      <option value="">Automatyczne</option>
+      <option value="light">Kolorowe, na jasne tło</option>
+      <option value="dark">Kolorowe, na ciemne tło</option>
+      <option value="white">Białe</option>
+      <option value="black">Czarne</option>
+    </select></label>
+    <label>Wersja<select id="variant"><option value="">Pełne logo</option><option value="mark">Sam znak</option></select></label>
+    <label>Podpis przed logo<input id="label" value="Realizacja" maxlength="40" autocomplete="off"></label>
+    <label>Wysokość logo: <output id="sizeOut">22</output> px<input id="size" type="range" min="16" max="48" value="22"></label>
+  </form>
+</section>
+
+<section class="in">
+  <h2>Kod do wklejenia</h2>
+  <p>Wklej w miejscu, w którym ma stać podpis. Gdy skrypt się nie wczyta, zostaje zwykły link tekstowy.</p>
+  <div class="code"><pre><code id="code"></code></pre><button type="button" data-copy="code">Kopiuj</button></div>
+  <h2 style="margin-top:36px;font-size:20px">Wersja bez skryptu</h2>
+  <p>Dla systemów, które usuwają skrypty. Bez animacji i bez dopasowania do tła, więc kolor logo wybierz powyżej.</p>
+  <div class="code"><pre><code id="plain"></code></pre><button type="button" data-copy="plain">Kopiuj</button></div>
+</section>
+
+<section style="padding-bottom:0">
+  <div class="in"><h2>Automatyczne kolory na różnych tłach</h2>
+  <p style="margin-bottom:24px">Ten sam kod w każdym pasku. Na jasnym i ciemnym tle logo jest kolorowe, a na nasyconym, gradiencie i zdjęciu białe albo czarne.</p></div>
+  <div id="strips"></div>
+</section>
+
+<section class="in">
+  <h2>Jak to działa na stronie klienta</h2>
+  <dl>
+    <dt>Animacja</dt><dd>Logo rysuje się raz, gdy stopka pojawi się na ekranie. Po najechaniu myszą rysuje się sam znak. Przy ograniczonym ruchu w systemie animacji nie ma.</dd>
+    <dt>Style klienta</dt><dd>Wnętrze widgetu jest odizolowane, więc style strony go nie zmieniają. Podpis przejmuje tylko krój pisma strony.</dd>
+    <dt>Język</dt><dd>Bez atrybutu <code>label</code> podpis to „Realizacja” na stronach polskich, a „Made by” na pozostałych, według <code>lang</code> strony.</dd>
+    <dt>Prywatność</dt><dd>Widget nie zapisuje ciasteczek i nie śledzi odwiedzających. Pobiera jeden plik z mbsoft.pl.</dd>
+    <dt>Link i Google</dt><dd>Link ma <code>rel="nofollow"</code>, bo Google traktuje linki rozsiane po stopkach wielu stron jako spam linkowy.</dd>
+    <dt>WordPress</dt><dd>Użyj bloku „Własny HTML” w obszarze stopki.</dd>
+  </dl>
+</section>
+</main>
+
+<script src="widget.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const backgrounds = [
+    ['Białe', '#ffffff', '#222222'],
+    ['Beżowe', '#efe6d8', '#33291c'],
+    ['Czarne', '#0b0b0d', '#e8e8ea'],
+    ['Granatowe', '#101a35', '#dfe5f5'],
+    ['Zielone', '#1f5a3d', '#ffffff'],
+    ['Niebieskie', '#2563eb', '#ffffff'],
+    ['Żółte', '#f0b429', '#2a2005'],
+    ['Gradient', 'linear-gradient(90deg,#7c2d12,#be185d)', '#ffffff'],
+  ];
+  const paint = (node, [, background, color]) => { node.style.background = background; node.style.color = color; };
+  const fallback = '<a href="https://mbsoft.pl/" target="_blank" rel="nofollow noopener">';
+  const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  $('bg').innerHTML = backgrounds.map(([name], i) => `<option value="${i}">${name}</option>`).join('');
+  $('strips').innerHTML = backgrounds.map(([name]) =>
+    `<div class="strip"><div class="in"><span>${name}</span><mbsoft-badge></mbsoft-badge></div></div>`).join('');
+  [...$('strips').children].forEach((strip, i) => {
+    paint(strip, backgrounds[i]);
+    strip.querySelector('mbsoft-badge').applyTheme();
+  });
+
+  const update = () => {
+    const theme = $('theme').value;
+    const variant = $('variant').value;
+    const label = $('label').value.trim();
+    const size = $('size').value;
+    const options = {
+      theme: theme || null,
+      variant: variant || null,
+      label: label === 'Realizacja' ? null : label,
+      size: size === '22' ? null : size,
+    };
+    paint($('client'), backgrounds[$('bg').value]);
+    let attributes = '';
+    for (const [name, value] of Object.entries(options)) {
+      if (value === null) { $('badge').removeAttribute(name); continue; }
+      $('badge').setAttribute(name, value);
+      attributes += ` ${name}="${escape(value)}"`;
+    }
+    $('badge').applyTheme();
+    $('sizeOut').textContent = size;
+
+    const text = label ? `${label}: MB Soft` : 'MB Soft';
+    $('code').textContent = `<mbsoft-badge${attributes}>${fallback}${escape(text)}</a></mbsoft-badge>\n<script src="https://mbsoft.pl/widget.js" async><\/script>`;
+
+    const mono = theme === 'white' || theme === 'black';
+    const file = mono ? `logo-${theme}` : variant ? 'mark' : `logo-on-${theme || 'light'}`;
+    const width = Math.round(size * (file === 'mark' ? 474 : 1424.8) / 265);
+    $('plain').textContent = `${fallback}${label ? `${escape(label)} ` : ''}<img src="https://mbsoft.pl/assets/brand/${file}.svg" alt="MB Soft" width="${width}" height="${size}" style="vertical-align:middle"></a>`;
+  };
+  $('form').addEventListener('input', update);
+  $('form').addEventListener('submit', (event) => event.preventDefault());
+  update();
+
+  document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($(button.dataset.copy).textContent);
+      button.textContent = 'Skopiowano';
+    } catch {
+      getSelection().selectAllChildren($(button.dataset.copy));
+      button.textContent = 'Zaznaczono';
+    }
+    setTimeout(() => { button.textContent = 'Kopiuj'; }, 1800);
+  }));
+}
+</script>
+</body>
+</html>
