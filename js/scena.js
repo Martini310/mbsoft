@@ -18,7 +18,7 @@ export async function start(cv,opt={}){
  const pcha=()=>{for(const i of[0,1])if(!busy[i]&&que.length){const k=que.shift();busy[i]=1;const a=k===MK?0:J[k].r,c=Math.cos(a),q=Math.sin(a),l=k===MK?KEY:J[k].L||KEY;zad[i]={k,N,url:MOD[k]?new URL('./modele/'+MOD[k]+'.bin',import.meta.url).href:null,R:CH[k]?.[0],sq:CH[k]?.[1],L:k===MK?KEY:[l[0]*c-l[2]*q,l[1],l[0]*q+l[2]*c]};wk[i].postMessage(zad[i])}};
  const chce=(k,pilne)=>rq[k]||(rq[k]=new Promise(ok=>{rq['r'+k]=ok;pilne?que.unshift(k):que.push(k);pcha()}));
  const przelacz=i=>{if(!(wk[i] instanceof Worker))return;wk[i].terminate();wk[i]=zapas(i);if(busy[i])wk[i].postMessage(zad[i])};
- function odbior(i,d){busy[i]=0;if(d.err){console.error('scena',MOD[d.k],d.err);if(!pr[d.k]){pr[d.k]=1;que.push(d.k);return pcha()}}else TX[d.k]=[tex(d.P),tex(d.Q),d.r*(CH[d.k]?Math.sqrt(135424/N):1)];rq['r'+d.k]();pcha()}
+ function odbior(i,d){busy[i]=0;if(d.err){console.error('scena',MOD[d.k],d.err);if(!pr[d.k]){pr[d.k]=1;przelacz(i);que.push(d.k);return pcha()}}else TX[d.k]=[tex(d.P),tex(d.Q),d.r*(CH[d.k]?Math.sqrt(135424/N):1)];rq['r'+d.k]();pcha()}
  const pusty=[tex(new Float32Array(N*4)),tex(new Float32Array(N*4)),.01];
  wk.forEach((w,i)=>{if(!(w instanceof Worker))return;let zyje=0;w.onmessage=({data})=>{zyje=1;odbior(i,data)};w.onerror=e=>{e.preventDefault?.();przelacz(i)};setTimeout(()=>zyje||przelacz(i),7000)});
  const KEY=[-.62,.78,.62];
