@@ -24,7 +24,7 @@ export async function start(cv,opt={}){
  const BL=[];const pokaz=()=>{if(/(^|\.)mbsoft\.pl$/.test(location.hostname))return;const e=document.createElement('p');e.style.cssText='position:fixed;left:12px;bottom:12px;z-index:9;margin:0;padding:10px 14px;background:#fff;color:#000;font:14px/1.4 monospace;max-width:90vw';e.textContent='Usterka sceny: '+(BL.join(' | ')||'brak odpowiedzi')+' | '+navigator.userAgent;document.body.append(e)};setTimeout(()=>TX[1]&&TX[solo??MK]||pokaz(),16000);cv.addEventListener('webglcontextlost',()=>{BL.push('utracony kontekst WebGL');pokaz()});
  R.debug.onShaderError=(gl,p,a,b)=>{BL.push('shader '+gl.getProgramInfoLog(p)+' '+gl.getShaderInfoLog(a)+' '+gl.getShaderInfoLog(b));console.error(BL.at(-1));pokaz()};
  const KEY=[-.62,.78,.62];
- const U={PA:{value:null},PB:{value:null},QA:{value:null},QB:{value:null},kd:{value:V(...KEY)},amb:{value:1},t:{value:0},tp:{value:0},time:{value:0},ca:{value:0},cb:{value:0},za:{value:.007},zb:{value:.007},rot:{value:0},off:{value:V(0,0,0)},mir:{value:0},m:{value:V(0,0,9)},mf:{value:0},sz:{value:1},grad:{value:1},tint:{value:new T.Color(1,1,1)},cloth:{value:new T.Color('#838a8f')},core:{value:0},fog:{value:.1},lit:{value:1},kr:{value:0},gz:{value:new T.Vector2(.16,0)},mr:{value:0},ga:{value:0},gb:{value:0},eye:{value:V(0,0,0)}};
+ const U={PA:{value:null},PB:{value:null},QA:{value:null},QB:{value:null},kd:{value:V(...KEY)},amb:{value:1},t:{value:0},tp:{value:0},time:{value:0},ca:{value:0},cb:{value:0},za:{value:.007},zb:{value:.007},rot:{value:0},off:{value:V(0,0,0)},mir:{value:0},m:{value:V(0,0,9)},mf:{value:0},sz:{value:1},grad:{value:1},tint:{value:new T.Color(1,1,1)},cloth:{value:new T.Color('#838a8f')},core:{value:0},fog:{value:.1},lit:{value:1},kr:{value:0},gz:{value:new T.Vector2(-.13,0)},mr:{value:0},ga:{value:0},gb:{value:0},eye:{value:V(0,0,0)}};
  const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);const id=new Float32Array(N),rn=new Float32Array(N*2);for(let i=0;i<N;i++){const j=Math.floor(rnd()*(i+1));id[i]=id[j];id[j]=i;rn[i*2]=rnd();rn[i*2+1]=rnd()}
  g.setAttribute('id',new T.InstancedBufferAttribute(id,1));g.setAttribute('rn',new T.InstancedBufferAttribute(rn,2));g.instanceCount=N;
 const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
@@ -74,14 +74,16 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  // gładka, prawie czarna bryła pod kropkami; pojawia się dopiero, gdy kropki są na miejscu
  let gl0=null;function bryla(M){const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(M.v,3));g.setAttribute('normal',new T.BufferAttribute(M.n,3));g.setAttribute('c',new T.BufferAttribute(M.c,3));g.setIndex(new T.BufferAttribute(M.i,1));
   // oko liczone dla każdego piksela: promień trafia w gałkę za powiekami, na niej białko, tęczówka, źrenica i odblask
-  const F=x=>x.toFixed(4),wo=M.o.map(o=>`oko(c,sk,hp,rd,vec4(${o.slice(0,4).map(F)}),vec2(${o.slice(4,6).map(F)}),vec3(${o.slice(6,9).map(F)}),vec3(${o.slice(9,12).map(F)}),lk);`).join('');
+  const F=x=>x.toFixed(4),[o1,o2]=M.o,os=Math.hypot(o2[0]-o1[0],o2[2]-o1[2]),cel=[(o1[0]+o2[0])/2-(o2[2]-o1[2])/os*4,(o1[1]+o2[1])/2,(o1[2]+o2[2])/2+(o2[0]-o1[0])/os*4],wo=M.o.map(o=>`oko(c,sk,hp,rd,vec4(${o.slice(0,4).map(F)}),vec2(${o.slice(4,6).map(F)}),vec3(${o.slice(6,9).map(F)}),vec3(${o.slice(9,12).map(F)}),lk);`).join('');
   gl0=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,transparent:true,vertexShader:`uniform float rot;uniform vec3 off,eye;attribute vec3 c;varying vec3 n,k,w,hp,hd;void main(){float cs=cos(rot),sn=sin(rot);vec3 p=position,m=normal;p.xz=mat2(cs,-sn,sn,cs)*p.xz;m.xz=mat2(cs,-sn,sn,cs)*m.xz;w=p+off;hp=position;hd=w-eye;hd.xz=mat2(cs,sn,-sn,cs)*hd.xz;n=(viewMatrix*vec4(m,0.)).xyz;k=max(c,0.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
   fragmentShader:`precision highp float;uniform vec3 kd;uniform vec2 gz;uniform float kr,rot,mr;varying vec3 n,k,w,hp,hd;vec3 vd(vec3 d){return normalize((viewMatrix*vec4(d,0.)).xyz);}${STYL}
   float hs(float x){return fract(sin(x*127.1)*43758.5);}float wl(float x){float i=floor(x),f=x-i;return mix(hs(i),hs(i+1.),f*f*(3.-2.*f));}
+  // oba oczy celują w jeden punkt (cel) przed twarzą, więc nigdy się nie rozjeżdżają; gz przesuwa ten punkt
+  const vec3 cel=vec3(${cel.map(F)});
   // jasność gałki w punkcie p: białko, tęczówka, źrenica i mały odblask
   float galka(vec3 p,vec3 rd,vec4 o,float yc,float lk,float cie){
    float R=.83*o.w;vec3 C=vec3(o.x,o.y+o.w*yc,o.z-R-.035*o.w),e=p-C;float B=dot(e,rd),D=B*B-dot(e,e)+R*R;vec3 s=normalize(e+rd*(-B-sqrt(max(D,0.))));
-   vec3 G=normalize(vec3(gz,1.)),X=normalize(cross(vec3(0.,1.,0.),G)),Y=cross(G,X);vec2 t=vec2(dot(s,X),dot(s,Y));float r=length(t)/.50;
+   vec3 G=normalize(cel+vec3(gz*4.,0.)-C),X=normalize(cross(vec3(0.,1.,0.),G)),Y=cross(G,X);vec2 t=vec2(dot(s,X),dot(s,Y));float r=length(t)/.50;
    float cs=cos(rot),sn=sin(rot);vec3 S=s;S.xz=mat2(cs,-sn,sn,cs)*S.xz;vec3 Nv=normalize((viewMatrix*vec4(S,0.)).xyz);float ds=max(dot(Nv,vd(kd)),0.),pl=.4+.6*max(dot(Nv,normalize(vec3(-.4,.3,1.))),0.);
    float bi=(pl*.050+ds*.13)*lk,te=(pl*.018+ds*.05)*lk*(.7+.6*smoothstep(-.3,.8,dot(t/.5,vec2(.55,-.75))));te*=1.-.75*smoothstep(.78,.98,r);te*=smoothstep(.30,.44,r);
    float w=mix(te,bi,smoothstep(.94,1.06,r))*cie;return w+.34*smoothstep(.985,.996,dot(Nv,normalize(normalize(vec3(-.55,.62,.75))+vec3(0.,0.,1.))));}
@@ -168,7 +170,7 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
   U.tp.value=mix(tpv,u,.35);tpv=u;U.t.value=u;if(calm)U.tp.value=u;U.time.value=time;
   const kr=kb===0?cl((u-.8)/.2):ka===0?1-cl(u/.22):0;U.kr.value=ez(kr);if(gl0){gl0.visible=kr>.01}
   // spojrzenie podąża za kursorem, co kilka sekund mrugnięcie
-  if(kr>.01){const c0=calm?0:1,sk=Math.floor(time/1.7),dr=q=>(Math.sin(sk*q)*43758.5%1)*.035*c0;U.gz.value.x+=(.03+ptr.cx*.16+dr(12.9)-U.gz.value.x)*.16;U.gz.value.y+=(.02+ptr.cy*.10+dr(78.2)-U.gz.value.y)*.16;const mt=(time%4.7)/.2;U.mr.value=c0&&!opt.still&&mt<1?Math.sin(mt*Math.PI)**.7:0}
+  if(kr>.01){const c0=calm?0:1,sk=Math.floor(time/1.7),dr=q=>(Math.sin(sk*q)*43758.5%1)*.025*c0;U.gz.value.x+=(-.13+ptr.cx*.09+dr(12.9)-U.gz.value.x)*.16;U.gz.value.y+=(.02+ptr.cy*.10+dr(78.2)-U.gz.value.y)*.16;const mt=(time%4.7)/.2;U.mr.value=c0&&!opt.still&&mt<1?Math.sin(mt*Math.PI)**.7:0}
   const sway=calm?0:Math.sin(time*.22)*.16;U.rot.value=mix(a.r,b.r,c)*(1-gr*.8)+(sway+ptr.cx*(ps<.9?mix(.75,.4,kr):.42))*(1-mix(a.m,b.m,c));
   U.off.value.set(mix(a.o[0],b.o[0],c),mix(a.o[1],b.o[1],c)+(calm?0:Math.sin(time*.6)*.03*mix(a.g+a.m,b.g+b.m,c)),mix(a.o[2],b.o[2],c));
   if(bed)U.cloth.value.lerp(bed,.08);U.amb.value=mix(a.n||.8,b.n||.8,c);U.tint.value.setRGB(mix(a.c[0],b.c[0],c),mix(a.c[1],b.c[1],c),mix(a.c[2],b.c[2],c));U.grad.value=gr;const near=Math.abs(t-.5)*2;lit=mix(lit,near>.93?1:0,calm?1:1-Math.pow(near>.93?.22:.0005,dt/1000));U.lit.value=lit<.62&&!calm?lit*(.55+.45*Math.sin(time*31)*Math.sin(time*17.3)):lit;U.core.value=L(a,b,'k',c);const prt=cam.aspect<.8;const da=a.L||KEY,db=b.L||KEY;for(let q=0;q<3;q++)U.kd.value.setComponent(q,mix(mix(da[q],db[q],c),KEY[q],gr));U.fog.value=prt?.025:.1;U.sz.value=L(a,b,'z',c)*mix(zag,1,U.kr.value);
