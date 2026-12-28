@@ -28,7 +28,7 @@ export async function start(cv,opt={}){
  const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);const id=new Float32Array(N),rn=new Float32Array(N*2);for(let i=0;i<N;i++){const j=Math.floor(rnd()*(i+1));id[i]=id[j];id[j]=i;rn[i*2]=rnd();rn[i*2+1]=rnd()}
  g.setAttribute('id',new T.InstancedBufferAttribute(id,1));g.setAttribute('rn',new T.InstancedBufferAttribute(rn,2));g.instanceCount=N;
 const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
- const vs=`precision highp float;precision highp sampler2D;uniform sampler2D PA,PB,QA,QB;uniform float t,tp,time,ca,cb,za,zb,rot,mir,mf,sz,kr;varying float ln;uniform vec3 off,m,cloth;attribute float id;attribute vec2 rn;varying vec2 q;varying vec3 n,wp,col;varying vec4 li;varying float hot,fm;varying vec4 ax;
+ const vs=`precision highp float;precision highp sampler2D;uniform sampler2D PA,PB,QA,QB;uniform float t,tp,time,ca,cb,za,zb,rot,mir,mf,sz,kr;varying float ln,wl;uniform vec3 off,m,cloth;attribute float id;attribute vec2 rn;varying vec2 q;varying vec3 n,wp,col;varying vec4 li;varying float hot,fm;varying vec4 ax;
  vec3 u8(float f){return vec3(mod(f,256.),mod(floor(f/256.),256.),floor(f/65536.))/255.;}
  vec4 u6(float f){return vec4(mod(f,64.),mod(floor(f/64.),64.),mod(floor(f/4096.),64.),floor(f/262144.))/63.;}
  vec3 fl(vec3 p,float s){return vec3(sin(p.y*1.7+s)+cos(p.z*2.1-s*.7),sin(p.z*1.5+s*.9)+cos(p.x*1.9+s*.6),sin(p.x*1.6-s*.8)+cos(p.y*2.3+s));}
@@ -41,15 +41,15 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  void main(){int i=int(id);ivec2 ad=ivec2(i%${W},i/${W});a=texelFetch(PA,ad,0);b=texelFetch(PB,ad,0);wv=id/${N}.;
   float e=ea(t);vec3 p=at(t,time),o=at(tp,time-.05),d=p-m;float l=length(d);p+=normalize(d+1e-4)*mf*.42*exp(-l*l*3.6)*(.6+.8*rn.x);
   vec4 na=texelFetch(QA,ad,0),nb=texelFetch(QB,ad,0);float cs=cos(rot),sn=sin(rot);vec3 nn=mix(na.xyz,nb.xyz,e);nn.xz=mat2(cs,-sn,sn,cs)*nn.xz;
-  vec4 la=u6(na.w),lb=u6(nb.w);vec3 c1=la.w>.97?cloth:pow(u8(a.w),vec3(2.2)),c2=lb.w>.97?cloth:pow(u8(b.w),vec3(2.2));if(la.w>.97)la.w=0.;if(lb.w>.97)lb.w=0.;li=mix(la,lb,e);col=mix(c1,c2,e);ln=step(.0001,kr)*step(.5,col.b-col.r);
+  vec4 la=u6(na.w),lb=u6(nb.w);vec3 c1=la.w>.97?cloth:pow(u8(a.w),vec3(2.2)),c2=lb.w>.97?cloth:pow(u8(b.w),vec3(2.2));if(la.w>.97)la.w=0.;if(lb.w>.97)lb.w=0.;li=mix(la,lb,e);col=mix(c1,c2,e);ln=step(.0001,kr)*step(.5,col.b-col.r);wl=step(.0001,kr)*step(col.b,col.r*.5)*step(.002,col.r);
   float am=max(mix(ca,cb,e),sin(e*3.14159));fm=1.-am;hot=step(.9965,rn.y)*am;if(mir>.5){p.y=${(2*FL).toFixed(1)}-p.y;o.y=${(2*FL).toFixed(1)}-o.y;nn.y=-nn.y;}
   wp=p;n=normalize((viewMatrix*vec4(nn,0.)).xyz+1e-5);vec4 v=viewMatrix*vec4(p,1.);vec2 vel=(v.xyz-(viewMatrix*vec4(o,1.)).xyz).xy;float L=length(vel);vec2 dx=L>1e-4?vel/L:vec2(1.,0.);
-  float fly=sin(e*3.14159)*(1.-max(ca,cb)*.5),s=sz*mix(za,zb,e)*(mix(.45+1.15*rn.x*rn.x,.93+.14*rn.x,fm)*(1.-.28*fly)+hot*1.3)*(mir>.5?1.42:1.)*mix(1.,.8,ln*kr),st=1.+min(L*30.,4.5)*am;ax=vec4(dx,st,0.);q=position.xy;v.xy+=(dx*position.x*st+vec2(-dx.y,dx.x)*position.y/sqrt(st))*s;
+  float fly=sin(e*3.14159)*(1.-max(ca,cb)*.5),s=sz*mix(za,zb,e)*(mix(.45+1.15*rn.x*rn.x,.93+.14*rn.x,fm)*(1.-.28*fly)+hot*1.3)*(mir>.5?1.42:1.)*mix(1.,.8,ln*kr)*mix(1.,.62,wl*kr),st=1.+min(L*30.,4.5)*am;ax=vec4(dx,st,0.);q=position.xy;v.xy+=(dx*position.x*st+vec2(-dx.y,dx.x)*position.y/sqrt(st))*s;
   gl_Position=projectionMatrix*v;}`;
  // oświetlenie głowy: ostre światło z boku, chłodna krawędź z tyłu i ledwie widoczne wypełnienie
- const STYL=`vec3 styl(vec3 N,float tn,float ao,float sh){vec3 kl=vd(kd);tn=pow(tn,1.8);float d=max(dot(N,kl),0.),fr=pow(clamp(1.-N.z,0.,1.),2.5),r2=max(dot(N,vd(vec3(.92,.3,-.55))),0.);
-  return tn*vec3(.90,.97,1.)*pow(d,1.4)*sh*4.2+tn*vec3(.080,.112,.155)*ao*(.35+.65*max(dot(N,normalize(vec3(-.35,.25,1.))),0.))+vec3(.30,.44,.62)*r2*(.05+fr)*ao*.75;}`;
- const fs=`precision highp float;uniform float kr;varying float ln;uniform float core,fog,mir,lit,amb;uniform vec3 off,eye,kd,tint;varying vec2 q;varying vec3 n,wp,col;varying vec4 li;varying float hot,fm;varying vec4 ax;
+ const STYL=`vec3 styl(vec3 N,float tn,float ao,float sh){vec3 kl=vd(kd);tn=pow(max(tn,0.),1.8);float d=max(dot(N,kl),0.),fr=pow(clamp(1.-N.z,0.,1.),2.5),r2=max(dot(N,vd(vec3(.92,.3,-.55))),0.);
+  return tn*vec3(.90,.97,1.)*pow(d,1.3)*max(sh,0.)*2.5+tn*vec3(.080,.112,.155)*ao*(.35+.65*max(dot(N,normalize(vec3(-.35,.25,1.))),0.))+vec3(.30,.44,.62)*r2*(.05+fr)*ao*.75;}`;
+ const fs=`precision highp float;uniform float kr;varying float ln,wl;uniform float core,fog,mir,lit,amb;uniform vec3 off,eye,kd,tint;varying vec2 q;varying vec3 n,wp,col;varying vec4 li;varying float hot,fm;varying vec4 ax;
  vec3 vd(vec3 d){return normalize((viewMatrix*vec4(d,0.)).xyz);}
  ${STYL}
  void main(){float r=dot(q,q),w=fwidth(r)+1e-4,al=1.-smoothstep(1.-w,1.+w*.4,r);if(al<.02)discard;vec3 s=vec3(ax.xy*q.x+vec2(-ax.y,ax.x)*q.y,sqrt(max(0.,1.-r)));
@@ -61,14 +61,14 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
   c+=(vec3(.16,.30,1.)*r1*r1+vec3(.52,.16,.72)*r2*r2*.55)*(.10+1.1*fr+.16*col)*ao*mix(.8,smoothstep(-.45,.05,n.z),fm);
   c+=vec3(1.,.97,.92)*h*.16+vec3(.4,.5,.8)*fr*.05*ao;c*=mix(1.,.72,smoothstep(.55,1.,r));
   c+=col*li.w*lit*1.9;float cr=length(wp-off);c+=vec3(.5,.62,1.)*core*exp(-cr*cr*1.6)*(.3+.7*s.z)*.5;c+=mix(col,vec3(1.),.5)*hot*1.5;
-  float z=length(wp-eye);c*=exp(-max(z-4.,0.)*fog*2.);if(kr>0.){vec3 k=ln>.5?vec3(.72,.86,1.)*col.g*3.6*exp(-max(length(wp.xz)-1.2,0.)*.42):styl(normalize(n),pow(col.r,.4545)*1.2,li.x,li.y)*1.9*smoothstep(-.02,.25,normalize(n).z);c=mix(c,k*exp(-max(z-6.,0.)*fog),kr);if(mir>.5)c*=1.-kr;}if(mir>.5)c*=.5*exp((wp.y-(${FL.toFixed(2)}))*1.25);
+  float z=length(wp-eye);c*=exp(-max(z-4.,0.)*fog*2.);if(kr>0.){vec3 k=ln>.5?vec3(.72,.86,1.)*col.g*3.6*exp(-max(length(wp.xz)-1.2,0.)*.42):styl(normalize(n),pow(col.r,.4545)*1.2,li.x,li.y)*mix(1.9,1.15,wl)*smoothstep(-.02,.25,normalize(n).z);c=mix(c,k*exp(-max(z-6.,0.)*fog),kr);if(mir>.5)c*=1.-kr;}if(mir>.5)c*=.5*exp((wp.y-(${FL.toFixed(2)}))*1.25);
   gl_FragColor=vec4(clamp(c,0.,40.),al);}`;
  const mat=new T.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:fs,alphaToCoverage:true}),swarm=new T.Mesh(g,mat);swarm.frustumCulled=false;swarm.renderOrder=1;
  const U2={...U,mir:{value:1}},ref=new T.Mesh(g2,new T.ShaderMaterial({uniforms:U2,vertexShader:vs,fragmentShader:fs,alphaToCoverage:true}));ref.frustumCulled=false;ref.renderOrder=-2;sc.add(ref,swarm);
  // gładka, prawie czarna bryła pod kropkami; pojawia się dopiero, gdy kropki są na miejscu
  let gl0=null;function bryla(M){const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(M.v,3));g.setAttribute('normal',new T.BufferAttribute(M.n,3));g.setAttribute('c',new T.BufferAttribute(M.c,3));g.setIndex(new T.BufferAttribute(M.i,1));
-  gl0=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,transparent:true,vertexShader:`uniform float rot;uniform vec3 off;attribute vec3 c;varying vec3 n,k,w;void main(){float cs=cos(rot),sn=sin(rot);vec3 p=position,m=normal;p.xz=mat2(cs,-sn,sn,cs)*p.xz;m.xz=mat2(cs,-sn,sn,cs)*m.xz;w=p+off;n=(viewMatrix*vec4(m,0.)).xyz;k=c;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-  fragmentShader:`precision highp float;uniform vec3 kd;uniform float kr;varying vec3 n,k,w;vec3 vd(vec3 d){return normalize((viewMatrix*vec4(d,0.)).xyz);}${STYL}void main(){vec3 c=styl(normalize(n),k.x*1.2,k.y,k.z)*.32;gl_FragColor=vec4(c,kr*smoothstep(-1.72,-1.2,w.y));}`}));gl0.frustumCulled=false;gl0.visible=false;sc.add(gl0)}
+  gl0=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,transparent:true,vertexShader:`uniform float rot;uniform vec3 off;attribute vec3 c;varying vec3 n,k,w;void main(){float cs=cos(rot),sn=sin(rot);vec3 p=position,m=normal;p.xz=mat2(cs,-sn,sn,cs)*p.xz;m.xz=mat2(cs,-sn,sn,cs)*m.xz;w=p+off;n=(viewMatrix*vec4(m,0.)).xyz;k=max(c,0.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+  fragmentShader:`precision highp float;uniform vec3 kd;uniform float kr;varying vec3 n,k,w;vec3 vd(vec3 d){return normalize((viewMatrix*vec4(d,0.)).xyz);}${STYL}void main(){vec3 c=styl(normalize(n+vec3(0.,0.,1e-4)),k.x*1.2,max(k.y,0.),clamp(k.z,0.,1.))*.24;gl_FragColor=vec4(c,kr*smoothstep(-1.72,-1.2,w.y));}`}));gl0.frustumCulled=false;gl0.visible=false;sc.add(gl0)}
  // mokra podłoga
  const UF={off:U.off,time:U.time,lamp:{value:0},glow:{value:1},eye:U.eye,tint:U.tint,grad:U.grad,desk:{value:V(0,0,0)}};
  const floor=new T.Mesh(new T.PlaneGeometry(60,60).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:UF,transparent:true,vertexShader:`varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:`precision highp float;uniform vec3 off,eye,tint,desk;uniform float lamp,glow,grad;varying vec3 w;
