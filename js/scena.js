@@ -1,6 +1,6 @@
 import * as T from 'three';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=Math.min(innerWidth,innerHeight)<620;
-const W=small?196:368,N=W*W,FL=-1.5,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ez=t=>t*t*(3-2*t);
+const W=small?320:368,N=W*W,FL=-1.5,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ez=t=>t*t*(3-2*t);
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 
@@ -91,7 +91,7 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  const comp=pass(`uniform sampler2D s,a,b;uniform float t,f;varying vec2 u;float h(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
  void main(){vec2 v=u-.5;float r=dot(v,v);vec3 c=vec3(texture2D(s,u+v*r*.010).r,texture2D(s,u).g,texture2D(s,u-v*r*.010).b);c+=texture2D(a,u).rgb*.32+texture2D(b,u).rgb*.42;c*=1.-r*.85;c*=f;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(max(c,0.),vec3(1./2.2));c+=(h(u*vec2(913.,717.)+t)-.5)*.028;gl_FragColor=vec4(c,1.);}`,{s:{value:null},a:{value:null},b:{value:null},t:{value:0},f:{value:0}});
  const run=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(qs,qc)};
- let dpr=Math.min(devicePixelRatio,small?1.6:1.5),w=0,h=0;
+ let dpr=Math.min(devicePixelRatio,small?2.4:1.5),w=0,h=0;
  function size(){w=cv.clientWidth;h=cv.clientHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);const a=Math.round(w*dpr),b=Math.round(h*dpr);[r0,b1,b2,b3,b4].forEach(x=>x&&x.dispose());r0=rt(a,b,4);b1=rt(a>>2,b>>2);b2=rt(a>>2,b>>2);b3=rt(a>>4,b>>4);b4=rt(a>>4,b>>4);UD.px.value=b/(2*Math.tan(cam.fov*Math.PI/360))*1;cam.aspect=w/h;cam.updateProjectionMatrix()}
  size();addEventListener('resize',()=>{if(cv.clientWidth!==w||Math.abs(cv.clientHeight-h)>1)size()});
  // ujęcia: oko, cel, przesunięcie roju, obrót, barwa, chmura, żar, snop, biurko, wielkość ziaren
@@ -112,11 +112,15 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  if(solo!=null){chce(1);chce(solo)}else{chce(1);chce(MK);chce(0);for(let k=2;k<K;k++)chce(k)}
  if(opt.still)await Promise.all(Object.keys(rq).filter(k=>+k>=0).map(k=>rq[k]));
  const v0=V(),v1=V(),ray=new T.Raycaster,pl=new T.Plane,mp=V(),ptr={x:9,y:9,cx:0,cy:0,f:0};addEventListener('pointermove',e=>{ptr.x=e.clientX/innerWidth*2-1;ptr.y=1-e.clientY/innerHeight*2;ptr.f=e.pointerType==='mouse'?1:.6},{passive:true});document.addEventListener('pointerleave',()=>ptr.f=0);
- let wolno=false,zag=1,lk=-1,lit=0,yaw=0,bed=null;let ps=0,time=3,intro=0,tpv=0,slow=0,cnt=0,ok=0;const L=(a,b,k,t)=>mix(a[k],b[k],t);
+ let cofnij=null,przed=0,dosc=false,wolno=false;const ile=n=>{g.instanceCount=n;g2.instanceCount=n===N?N>>1:N>>2;zag=n===N?1:1.22};let zag=1,lk=-1,lit=0,yaw=0,bed=null;let ps=0,time=3,intro=0,tpv=0,slow=0,cnt=0,ok=0;const L=(a,b,k,t)=>mix(a[k],b[k],t);
  return{tkanina(k){bed=new T.Color(k)},frame(dt,target,vis){
   const jest=!!(TX[1]&&TX[solo??MK]);swarm.visible=jest;ref.visible=jest&&!wolno;const di=!jest||solo==null&&intro>.4&&!TX[0]?0:dt;
   intro=calm?1:Math.min(1,intro+di/(solo!=null?2600:6400));if(!vis){ps=target;return}
-  if(!opt.still&&++cnt>30){slow=mix(slow,dt,.05);if(slow>24&&cnt>90&&g.instanceCount===N){g.instanceCount=Math.round(N*.6);g2.instanceCount=N>>2;zag=1.22;cnt=0;slow=0}else if(slow>27&&cnt>90&&dpr>.75){dpr=Math.max(.75,dpr*.8);cnt=0;slow=0;size();if(dpr<1)wolno=true}}
+  if(!opt.still&&++cnt>30){slow=slow?mix(slow,dt,.05):dt;if(cnt>120){
+   // Gdy po obniżce nie jest szybciej, to przeglądarka sama trzyma np. 30 klatek (tryb oszczędzania baterii): wracamy do pełnej jakości.
+   if(cofnij&&slow>przed*.88){cofnij();cofnij=null;dosc=true}else if(cofnij=null,!dosc&&slow>24){const d0=dpr,n0=g.instanceCount;cofnij=()=>{ile(n0);if(dpr!==d0){dpr=d0;size()}wolno=dpr<1};przed=slow;
+    if(small&&dpr>1.7)dpr=Math.min(dpr,1.7),size();else if(n0===N)ile(Math.round(N*.6));else if(dpr>.8){dpr=Math.max(.75,dpr*.8);size();wolno=dpr<1}else dosc=true}
+   if(cnt>120){cnt=0;slow=0}}}
   if(!calm)time+=dt/1000;ps=Math.abs(target-ps)>1.6?target:mix(ps,target,calm?1:1-Math.pow(.0016,dt/1000));
   let i=Math.min(K-2,Math.floor(ps)),t=cl(ps-i),a=J[i],b=J[i+1];const c=ez(t);
   // wejście: chmura składa się w logo, logo przelewa się w twarz
