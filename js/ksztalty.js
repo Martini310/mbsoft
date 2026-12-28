@@ -3,7 +3,7 @@
 const FL=-1.5,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));let sd=7;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pak=(r,g,b)=>Math.round(cl(r,0,255))+256*Math.round(cl(g,0,255))+65536*Math.round(cl(b,0,255)),pak6=(a,b,c,d)=>{const q=v=>Math.round(cl(v)*63);return q(a)+64*q(b)+4096*q(c)+262144*q(d)};
 async function model(u){const B=Uint8Array.from(atob((await import(u)).default),c=>c.charCodeAt(0)).buffer,L=new DataView(B).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,L)));let o=4+L;
- for(const p of h.p){p.v=new Int16Array(B.slice(o,o+p.n*6));o+=p.n*6}for(const p of h.p){p.i=new Uint16Array(B.slice(o,o+p.f*6));o+=p.f*6}for(const p of h.p)if(p.img){p.pal=new Uint8Array(B,o,384);o+=384;p.pix=new Uint8Array(B,o,p.img[0]*p.img[1]);o+=p.img[0]*p.img[1]}return h}
+ for(const p of h.p){p.v=new Int16Array(B.slice(o,o+p.n*6));o+=p.n*6}for(const p of h.p){p.i=new Uint16Array(B.slice(o,o+p.f*6));o+=p.f*6}for(const p of h.p){if(p.vc){p.vc=new Uint8Array(B,o,p.n);o+=p.n}if(p.img){p.pal=new Uint8Array(B,o,384);o+=384;p.pix=new Uint8Array(B,o,p.img[0]*p.img[1]);o+=p.img[0]*p.img[1]}}return h}
 // znak: granat, fiolet, róż
 const znak=x=>{const t=cl(x*.31+.5),a=[38,92,255],b=[112,58,246],c=[226,52,226],m=(p,q,k)=>p.map((v,i)=>v+(q[i]-v)*k);return t<.5?m(a,b,t*2):m(b,c,t*2-1)};
 const ciepl=(r,g,b)=>r>g&&g>b&&r-b>60;
@@ -24,6 +24,7 @@ function probkuj(h,N){const tr=[];let sum=0;h.p.forEach((p,q)=>{const v=p.v,s=h.
  const D=new Float32Array(N*12);for(let q=0;q<N;q++){const i=keep[q],t=TI[i]*16,p=h.p[Tr[t+14]],o=q*12;let x=X[i*3],y=X[i*3+1],z=X[i*3+2],c=p.c,e=p.e;
   if(p.fade&&y<p.fade[0]){const k=cl((p.fade[0]-y)/(p.fade[0]-p.fade[1]));if(rnd()<.35*k+.05){const s=rnd()**2*.55*k;x*=1+s*.5;z+=(rnd()-.5)*s;y-=s*(rnd()-.35)}}
   if(p.img){const[w,hh]=p.img,a=Tr[t+15]===0,u=BU[i*2],v=BU[i*2+1],s=a?u+v:u,r=a?v:u+v,px=Math.min(w-1,Math.floor(s*w)),py=Math.min(hh-1,Math.floor((1-r)*hh)),k=p.pix[py*w+px]*3;c=[p.pal[k],p.pal[k+1],p.pal[k+2]]}
+  if(p.vc){const j=Tr[t+15],u=BU[i*2],v=BU[i*2+1],m=(p.vc[p.i[j]]*(1-u-v)+p.vc[p.i[j+1]]*u+p.vc[p.i[j+2]]*v)/255;c=[c[0]*m,c[1]*m,c[2]*m]}
   if(e<0){c=znak(x);e=0}
   D[o]=x;D[o+1]=y;D[o+2]=z;const nq=TI[i]*9,w1=BU[i*2],w2=BU[i*2+1],w0=1-w1-w2,m0=NO[nq]*w0+NO[nq+3]*w1+NO[nq+6]*w2,m1=NO[nq+1]*w0+NO[nq+4]*w1+NO[nq+7]*w2,m2=NO[nq+2]*w0+NO[nq+5]*w1+NO[nq+8]*w2,ml=Math.hypot(m0,m1,m2)||1;D[o+3]=m0/ml;D[o+4]=m1/ml;D[o+5]=m2/ml;D[o+6]=c[0];D[o+7]=c[1];D[o+8]=c[2];D[o+9]=e;D[o+10]=p.t}
  return{D,r:R0*.93}}
