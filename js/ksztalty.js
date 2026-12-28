@@ -2,7 +2,7 @@
 // Wynik dla każdej drobiny: położenie, normalna, kolor (8+8+8 bitów) oraz cień, zacienienie szczelin, odbite światło i świecenie (4 × 6 bitów).
 const FL=-1.5,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));let sd=7;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pak=(r,g,b)=>Math.round(cl(r,0,255))+256*Math.round(cl(g,0,255))+65536*Math.round(cl(b,0,255)),pak6=(a,b,c,d)=>{const q=v=>Math.round(cl(v)*63);return q(a)+64*q(b)+4096*q(c)+262144*q(d)};
-async function model(u){const B=Uint8Array.from(atob((await import(u)).default),c=>c.charCodeAt(0)).buffer,L=new DataView(B).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,L)));let o=4+L;
+async function model(u){const B=Uint8Array.from(atob((await import(u)).default),c=>c.charCodeAt(0)).buffer,L=new DataView(B).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(B,4,L)));if(h.pt)return{h,B,o:4+L};let o=4+L;
  for(const p of h.p){p.v=new Int16Array(B.slice(o,o+p.n*6));o+=p.n*6}for(const p of h.p){p.i=new Uint16Array(B.slice(o,o+p.f*6));o+=p.f*6}for(const p of h.p){if(p.vc){p.vc=new Uint8Array(B,o,p.n);o+=p.n}if(p.img){p.pal=new Uint8Array(B,o,384);o+=384;p.pix=new Uint8Array(B,o,p.img[0]*p.img[1]);o+=p.img[0]*p.img[1]}}return h}
 // znak: granat, fiolet, róż
 const znak=x=>{const t=cl(x*.31+.5),a=[38,92,255],b=[112,58,246],c=[226,52,226],m=(p,q,k)=>p.map((v,i)=>v+(q[i]-v)*k);return t<.5?m(a,b,t*2):m(b,c,t*2-1)};
@@ -39,10 +39,14 @@ function swiatlo(D,N,L){let a=[9,9,9],b=[-9,-9,-9];for(let i=0;i<N;i++)for(let k
   O[i*3]=(1-oc/W)**1.25;O[i*3+1]=sh;O[i*3+2]=gi/W*1.6}return O}
 const ak=[[38,92,255],[226,52,226],[228,73,31],[192,143,92],[255,201,135],[95,138,82],[135,147,163]];
 function chmura(N,R,sq){const D=new Float32Array(N*12);for(let i=0;i<N;i++){const u=rnd()*2-1,a=rnd()*6.2832,s=Math.sqrt(1-u*u),x=s*Math.cos(a),y=u,z=s*Math.sin(a);const w=.62+.3*Math.sin(x*3.1+1.7*Math.sin(y*2.3))+.26*Math.sin(z*3.7+y*2.1+1)+.2*Math.sin(y*5.1+x*2.7),r=R*w*(.45+.55*Math.cbrt(rnd()))*(rnd()<.16?1.15+rnd()**2*1.5:1),c=rnd()<.07?ak[Math.floor(rnd()*7)]:[92+rnd()*62,102+rnd()*62,132+rnd()*66],o=i*12;D.set([x*r,y*r*sq,z*r,x,y,z,...c,0,0],o)}return D}
-export async function policz({k,url,N,L,R,sq}){try{let D,r=.0095,O=null;if(url){const s=probkuj(await model(url),N);D=s.D;r=s.r;O=swiatlo(D,N,L)}else D=chmura(N,R,sq);
+// głowa: gotowe kropki i linie poziomic oraz gładka bryła pod nimi, wszystko z policzonym wcześniej światłem
+function glowa({h,B,o},N){const w=(T,n)=>{const a=new T(B.slice(o,o+n*T.BYTES_PER_ELEMENT));o+=n*T.BYTES_PER_ELEMENT;return a},n=h.pt,m=h.mv,p=w(Int16Array,n*3),mn=w(Int16Array,m*3),mv=w(Int16Array,m*3),mi=w(Uint16Array,h.mf*3),pn=w(Int8Array,n*3),t=w(Uint8Array,n),ao=w(Uint8Array,n),sh=w(Uint8Array,n),mt=w(Uint8Array,m),ma=w(Uint8Array,m),ms=w(Uint8Array,m);
+ const D=new Float32Array(N*12),O=new Float32Array(N*3);for(let i=0;i<N;i++){const j=i%n,q=i*12,a=j*3,l=j>=h.kr;D[q]=p[a]*h.s;D[q+1]=p[a+1]*h.s;D[q+2]=p[a+2]*h.s;D[q+3]=pn[a]/127;D[q+4]=pn[a+1]/127;D[q+5]=pn[a+2]/127;D[q+6]=l?0:t[j];D[q+7]=t[j];D[q+8]=l?255:t[j];O[i*3]=ao[j]/127.5;O[i*3+1]=sh[j]/255}
+ const v=new Float32Array(m*3),x=new Float32Array(m*3),c=new Float32Array(m*3);for(let i=0;i<m*3;i++){v[i]=mv[i]*h.s;x[i]=mn[i]/32000}for(let i=0;i<m;i++){c[i*3]=mt[i]/255;c[i*3+1]=ma[i]/127.5;c[i*3+2]=ms[i]/255}return{D,O,r:h.r,M:{v,n:x,c,i:mi}}}
+export async function policz({k,url,N,L,R,sq}){try{let D,r=.0095,O=null,M;if(url){const m=await model(url);if(m.h)({D,O,r,M}=glowa(m,N));else{const s=probkuj(m,N);D=s.D;r=s.r;O=swiatlo(D,N,L)}}else D=chmura(N,R,sq);
  // podobne położenie w kolejnych kształtach daje płynące strugi zamiast wybuchu
  const w=new Float32Array(N),ix=new Uint32Array(N);for(let i=0;i<N;i++){const o=i*12;w[i]=Math.atan2(D[o+2]+.3,D[o])*.8+D[o+1]*.9+rnd()*.55;ix[i]=i}ix.sort((a,b)=>w[a]-w[b]);
  const P=new Float32Array(N*4),Q=new Float32Array(N*4);for(let i=0;i<N;i++){const j=ix[i],o=j*12;P.set([D[o],D[o+1],D[o+2],pak(D[o+6],D[o+7],D[o+8])],i*4);const e=D[o+10]?1:D[o+9]*.95;Q.set([D[o+3],D[o+4],D[o+5],O?pak6(O[j*3],O[j*3+1],O[j*3+2],e):pak6(.8,1,0,0)],i*4)}
- return{k,P,Q,r}}catch(e){return{k,err:String(e?.stack||e)}}}
+ return{k,P,Q,r,M}}catch(e){return{k,err:String(e?.stack||e)}}}
 
 if(typeof document==='undefined'&&typeof self!=='undefined')self.onmessage=async({data})=>{const d=await policz(data);self.postMessage(d,d.P?[d.P.buffer,d.Q.buffer]:[])};

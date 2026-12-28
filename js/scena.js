@@ -18,17 +18,17 @@ export async function start(cv,opt={}){
  const pcha=()=>{for(const i of[0,1])if(!busy[i]&&que.length){const k=que.shift();busy[i]=1;const a=k===MK?0:J[k].r,c=Math.cos(a),q=Math.sin(a),l=k===MK?KEY:J[k].L||KEY;zad[i]={k,N,url:MOD[k]?new URL('./modele/'+MOD[k]+'.js',import.meta.url).href:null,R:CH[k]?.[0],sq:CH[k]?.[1],L:k===MK?KEY:[l[0]*c-l[2]*q,l[1],l[0]*q+l[2]*c]};wk[i].postMessage(zad[i])}};
  const chce=(k,pilne)=>rq[k]||(rq[k]=new Promise(ok=>{rq['r'+k]=ok;pilne?que.unshift(k):que.push(k);pcha()}));
  const przelacz=i=>{if(!(wk[i] instanceof Worker))return;wk[i].terminate();wk[i]=zapas(i);if(busy[i])wk[i].postMessage(zad[i])};
- function odbior(i,d){busy[i]=0;if(d.err){BL.push(MOD[d.k]+' '+d.err);console.error('scena',MOD[d.k],d.err);if(!pr[d.k]){pr[d.k]=1;przelacz(i);que.push(d.k);return pcha()}}else TX[d.k]=[tex(d.P),tex(d.Q),d.r*(CH[d.k]?Math.sqrt(135424/N):1)];rq['r'+d.k]();pcha()}
+ function odbior(i,d){busy[i]=0;if(d.err){BL.push(MOD[d.k]+' '+d.err);console.error('scena',MOD[d.k],d.err);if(!pr[d.k]){pr[d.k]=1;przelacz(i);que.push(d.k);return pcha()}}else{if(d.M)bryla(d.M);TX[d.k]=[tex(d.P),tex(d.Q),d.r*(CH[d.k]?Math.sqrt(135424/N):1)]}rq['r'+d.k]();pcha()}
  const pusty=[tex(new Float32Array(N*4)),tex(new Float32Array(N*4)),.01];
  wk.forEach((w,i)=>{if(!(w instanceof Worker))return;let zyje=0;w.onmessage=({data})=>{zyje=1;odbior(i,data)};w.onerror=e=>{BL.push('watek '+(e.message||'?'));e.preventDefault?.();przelacz(i)};setTimeout(()=>zyje||przelacz(i),7000)});
  const BL=[];const pokaz=()=>{if(/(^|\.)mbsoft\.pl$/.test(location.hostname))return;const e=document.createElement('p');e.style.cssText='position:fixed;left:12px;bottom:12px;z-index:9;margin:0;padding:10px 14px;background:#fff;color:#000;font:14px/1.4 monospace;max-width:90vw';e.textContent='Usterka sceny: '+(BL.join(' | ')||'brak odpowiedzi')+' | '+navigator.userAgent;document.body.append(e)};setTimeout(()=>TX[1]&&TX[solo??MK]||pokaz(),16000);cv.addEventListener('webglcontextlost',()=>{BL.push('utracony kontekst WebGL');pokaz()});
  R.debug.onShaderError=(gl,p,a,b)=>{BL.push('shader '+gl.getProgramInfoLog(p)+' '+gl.getShaderInfoLog(a)+' '+gl.getShaderInfoLog(b));console.error(BL.at(-1));pokaz()};
  const KEY=[-.62,.78,.62];
- const U={PA:{value:null},PB:{value:null},QA:{value:null},QB:{value:null},kd:{value:V(...KEY)},amb:{value:1},t:{value:0},tp:{value:0},time:{value:0},ca:{value:0},cb:{value:0},za:{value:.007},zb:{value:.007},rot:{value:0},off:{value:V(0,0,0)},mir:{value:0},m:{value:V(0,0,9)},mf:{value:0},sz:{value:1},grad:{value:1},tint:{value:new T.Color(1,1,1)},cloth:{value:new T.Color('#838a8f')},core:{value:0},fog:{value:.1},lit:{value:1},eye:{value:V(0,0,0)}};
+ const U={PA:{value:null},PB:{value:null},QA:{value:null},QB:{value:null},kd:{value:V(...KEY)},amb:{value:1},t:{value:0},tp:{value:0},time:{value:0},ca:{value:0},cb:{value:0},za:{value:.007},zb:{value:.007},rot:{value:0},off:{value:V(0,0,0)},mir:{value:0},m:{value:V(0,0,9)},mf:{value:0},sz:{value:1},grad:{value:1},tint:{value:new T.Color(1,1,1)},cloth:{value:new T.Color('#838a8f')},core:{value:0},fog:{value:.1},lit:{value:1},kr:{value:0},eye:{value:V(0,0,0)}};
  const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);const id=new Float32Array(N),rn=new Float32Array(N*2);for(let i=0;i<N;i++){const j=Math.floor(rnd()*(i+1));id[i]=id[j];id[j]=i;rn[i*2]=rnd();rn[i*2+1]=rnd()}
  g.setAttribute('id',new T.InstancedBufferAttribute(id,1));g.setAttribute('rn',new T.InstancedBufferAttribute(rn,2));g.instanceCount=N;
 const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
- const vs=`precision highp float;precision highp sampler2D;uniform sampler2D PA,PB,QA,QB;uniform float t,tp,time,ca,cb,za,zb,rot,mir,mf,sz;uniform vec3 off,m,cloth;attribute float id;attribute vec2 rn;varying vec2 q;varying vec3 n,wp,col;varying vec4 li;varying float hot,fm;varying vec4 ax;
+ const vs=`precision highp float;precision highp sampler2D;uniform sampler2D PA,PB,QA,QB;uniform float t,tp,time,ca,cb,za,zb,rot,mir,mf,sz,kr;varying float ln;uniform vec3 off,m,cloth;attribute float id;attribute vec2 rn;varying vec2 q;varying vec3 n,wp,col;varying vec4 li;varying float hot,fm;varying vec4 ax;
  vec3 u8(float f){return vec3(mod(f,256.),mod(floor(f/256.),256.),floor(f/65536.))/255.;}
  vec4 u6(float f){return vec4(mod(f,64.),mod(floor(f/64.),64.),mod(floor(f/4096.),64.),floor(f/262144.))/63.;}
  vec3 fl(vec3 p,float s){return vec3(sin(p.y*1.7+s)+cos(p.z*2.1-s*.7),sin(p.z*1.5+s*.9)+cos(p.x*1.9+s*.6),sin(p.x*1.6-s*.8)+cos(p.y*2.3+s));}
@@ -41,13 +41,17 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  void main(){int i=int(id);ivec2 ad=ivec2(i%${W},i/${W});a=texelFetch(PA,ad,0);b=texelFetch(PB,ad,0);wv=id/${N}.;
   float e=ea(t);vec3 p=at(t,time),o=at(tp,time-.05),d=p-m;float l=length(d);p+=normalize(d+1e-4)*mf*.42*exp(-l*l*3.6)*(.6+.8*rn.x);
   vec4 na=texelFetch(QA,ad,0),nb=texelFetch(QB,ad,0);float cs=cos(rot),sn=sin(rot);vec3 nn=mix(na.xyz,nb.xyz,e);nn.xz=mat2(cs,-sn,sn,cs)*nn.xz;
-  vec4 la=u6(na.w),lb=u6(nb.w);vec3 c1=la.w>.97?cloth:pow(u8(a.w),vec3(2.2)),c2=lb.w>.97?cloth:pow(u8(b.w),vec3(2.2));if(la.w>.97)la.w=0.;if(lb.w>.97)lb.w=0.;li=mix(la,lb,e);col=mix(c1,c2,e);
+  vec4 la=u6(na.w),lb=u6(nb.w);vec3 c1=la.w>.97?cloth:pow(u8(a.w),vec3(2.2)),c2=lb.w>.97?cloth:pow(u8(b.w),vec3(2.2));if(la.w>.97)la.w=0.;if(lb.w>.97)lb.w=0.;li=mix(la,lb,e);col=mix(c1,c2,e);ln=step(.0001,kr)*step(.5,col.b-col.r);
   float am=max(mix(ca,cb,e),sin(e*3.14159));fm=1.-am;hot=step(.9965,rn.y)*am;if(mir>.5){p.y=${(2*FL).toFixed(1)}-p.y;o.y=${(2*FL).toFixed(1)}-o.y;nn.y=-nn.y;}
   wp=p;n=normalize((viewMatrix*vec4(nn,0.)).xyz+1e-5);vec4 v=viewMatrix*vec4(p,1.);vec2 vel=(v.xyz-(viewMatrix*vec4(o,1.)).xyz).xy;float L=length(vel);vec2 dx=L>1e-4?vel/L:vec2(1.,0.);
-  float fly=sin(e*3.14159)*(1.-max(ca,cb)*.5),s=sz*mix(za,zb,e)*(mix(.45+1.15*rn.x*rn.x,.93+.14*rn.x,fm)*(1.-.28*fly)+hot*1.3)*(mir>.5?1.42:1.),st=1.+min(L*30.,4.5)*am;ax=vec4(dx,st,0.);q=position.xy;v.xy+=(dx*position.x*st+vec2(-dx.y,dx.x)*position.y/sqrt(st))*s;
+  float fly=sin(e*3.14159)*(1.-max(ca,cb)*.5),s=sz*mix(za,zb,e)*(mix(.45+1.15*rn.x*rn.x,.93+.14*rn.x,fm)*(1.-.28*fly)+hot*1.3)*(mir>.5?1.42:1.)*mix(1.,.8,ln*kr),st=1.+min(L*30.,4.5)*am;ax=vec4(dx,st,0.);q=position.xy;v.xy+=(dx*position.x*st+vec2(-dx.y,dx.x)*position.y/sqrt(st))*s;
   gl_Position=projectionMatrix*v;}`;
- const fs=`precision highp float;uniform float core,fog,mir,lit,amb;uniform vec3 off,eye,kd,tint;varying vec2 q;varying vec3 n,wp,col;varying vec4 li;varying float hot,fm;varying vec4 ax;
+ // oświetlenie głowy: ostre światło z boku, chłodna krawędź z tyłu i ledwie widoczne wypełnienie
+ const STYL=`vec3 styl(vec3 N,float tn,float ao,float sh){vec3 kl=vd(kd);tn=pow(tn,1.8);float d=max(dot(N,kl),0.),fr=pow(clamp(1.-N.z,0.,1.),2.5),r2=max(dot(N,vd(vec3(.92,.3,-.55))),0.);
+  return tn*vec3(.90,.97,1.)*pow(d,1.4)*sh*4.2+tn*vec3(.080,.112,.155)*ao*(.35+.65*max(dot(N,normalize(vec3(-.35,.25,1.))),0.))+vec3(.30,.44,.62)*r2*(.05+fr)*ao*.75;}`;
+ const fs=`precision highp float;uniform float kr;varying float ln;uniform float core,fog,mir,lit,amb;uniform vec3 off,eye,kd,tint;varying vec2 q;varying vec3 n,wp,col;varying vec4 li;varying float hot,fm;varying vec4 ax;
  vec3 vd(vec3 d){return normalize((viewMatrix*vec4(d,0.)).xyz);}
+ ${STYL}
  void main(){float r=dot(q,q),w=fwidth(r)+1e-4,al=1.-smoothstep(1.-w,1.+w*.4,r);if(al<.02)discard;vec3 s=vec3(ax.xy*q.x+vec2(-ax.y,ax.x)*q.y,sqrt(max(0.,1.-r)));
   vec3 N0=normalize(mix(s,n*1.25+s*.62,fm));float nv=max(N0.z,0.);
   vec3 kl=vd(kd),up=vd(vec3(0.,1.,0.)),b1=vd(vec3(-.8,.25,-.7)),b2=vd(vec3(.85,.1,-.65));
@@ -57,10 +61,14 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
   c+=(vec3(.16,.30,1.)*r1*r1+vec3(.52,.16,.72)*r2*r2*.55)*(.10+1.1*fr+.16*col)*ao*mix(.8,smoothstep(-.45,.05,n.z),fm);
   c+=vec3(1.,.97,.92)*h*.16+vec3(.4,.5,.8)*fr*.05*ao;c*=mix(1.,.72,smoothstep(.55,1.,r));
   c+=col*li.w*lit*1.9;float cr=length(wp-off);c+=vec3(.5,.62,1.)*core*exp(-cr*cr*1.6)*(.3+.7*s.z)*.5;c+=mix(col,vec3(1.),.5)*hot*1.5;
-  float z=length(wp-eye);c*=exp(-max(z-4.,0.)*fog*2.);if(mir>.5)c*=.5*exp((wp.y-(${FL.toFixed(2)}))*1.25);
+  float z=length(wp-eye);c*=exp(-max(z-4.,0.)*fog*2.);if(kr>0.){vec3 k=ln>.5?vec3(.72,.86,1.)*col.g*3.6*exp(-max(length(wp.xz)-1.2,0.)*.42):styl(normalize(n),pow(col.r,.4545)*1.2,li.x,li.y)*1.9*smoothstep(-.02,.25,normalize(n).z);c=mix(c,k*exp(-max(z-6.,0.)*fog),kr);if(mir>.5)c*=1.-kr;}if(mir>.5)c*=.5*exp((wp.y-(${FL.toFixed(2)}))*1.25);
   gl_FragColor=vec4(clamp(c,0.,40.),al);}`;
  const mat=new T.ShaderMaterial({uniforms:U,vertexShader:vs,fragmentShader:fs,alphaToCoverage:true}),swarm=new T.Mesh(g,mat);swarm.frustumCulled=false;swarm.renderOrder=1;
  const U2={...U,mir:{value:1}},ref=new T.Mesh(g2,new T.ShaderMaterial({uniforms:U2,vertexShader:vs,fragmentShader:fs,alphaToCoverage:true}));ref.frustumCulled=false;ref.renderOrder=-2;sc.add(ref,swarm);
+ // gładka, prawie czarna bryła pod kropkami; pojawia się dopiero, gdy kropki są na miejscu
+ let gl0=null;function bryla(M){const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(M.v,3));g.setAttribute('normal',new T.BufferAttribute(M.n,3));g.setAttribute('c',new T.BufferAttribute(M.c,3));g.setIndex(new T.BufferAttribute(M.i,1));
+  gl0=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,transparent:true,vertexShader:`uniform float rot;uniform vec3 off;attribute vec3 c;varying vec3 n,k,w;void main(){float cs=cos(rot),sn=sin(rot);vec3 p=position,m=normal;p.xz=mat2(cs,-sn,sn,cs)*p.xz;m.xz=mat2(cs,-sn,sn,cs)*m.xz;w=p+off;n=(viewMatrix*vec4(m,0.)).xyz;k=c;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+  fragmentShader:`precision highp float;uniform vec3 kd;uniform float kr;varying vec3 n,k,w;vec3 vd(vec3 d){return normalize((viewMatrix*vec4(d,0.)).xyz);}${STYL}void main(){vec3 c=styl(normalize(n),k.x*1.2,k.y,k.z)*.32;gl_FragColor=vec4(c,kr*smoothstep(-1.72,-1.2,w.y));}`}));gl0.frustumCulled=false;gl0.visible=false;sc.add(gl0)}
  // mokra podłoga
  const UF={off:U.off,time:U.time,lamp:{value:0},glow:{value:1},eye:U.eye,tint:U.tint,grad:U.grad,desk:{value:V(0,0,0)}};
  const floor=new T.Mesh(new T.PlaneGeometry(60,60).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:UF,transparent:true,vertexShader:`varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:`precision highp float;uniform vec3 off,eye,tint,desk;uniform float lamp,glow,grad;varying vec3 w;
@@ -81,7 +89,7 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  // snop światła i kurz
  const UB={a:{value:0},c:{value:new T.Color(.55,.68,1)}},beam=new T.Mesh(new T.PlaneGeometry(4.6,9),new T.ShaderMaterial({uniforms:UB,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`uniform float a;uniform vec3 c;varying vec2 u;void main(){float w=mix(.34,.035,pow(u.y,.7)),x=(u.x-.5)/w;gl_FragColor=vec4(c*a*(exp(-x*x*2.2)*.17+exp(-x*x*14.)*.12)*smoothstep(0.,.12,u.y)*(.35+.65*u.y),1.);}`}));beam.position.set(0,FL+4.45,-.05);sc.add(beam);
  const dn=small?160:340,dg=new T.BufferGeometry,dp=new Float32Array(dn*3);for(let i=0;i<dn;i++)dp.set([(rnd()-.5)*11,FL+rnd()*6,(rnd()-.5)*10+1],i*3);dg.setAttribute('position',new T.BufferAttribute(dp,3));
- const UD={time:U.time,px:{value:1},a:{value:1}},dust=new T.Points(dg,new T.ShaderMaterial({uniforms:UD,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`uniform float time,px;varying float a;void main(){vec3 p=position;p.x+=sin(time*.13+p.y*3.)*.3;p.y=${FL.toFixed(1)}+mod(p.y+time*.05+1.5,6.);p.z+=cos(time*.11+p.x*2.)*.3;vec4 v=viewMatrix*vec4(p,1.);float z=-v.z,bl=abs(z-4.5)*.013;gl_PointSize=min(px*(.011+bl)/z,px*.045);a=clamp(.011*.011/((.011+bl)*(.011+bl))*3.,.012,.7)*smoothstep(.2,1.2,z);gl_Position=projectionMatrix*v;}`,fragmentShader:`uniform float a;varying float b;void main(){}`}));
+ const UD={time:U.time,kr:U.kr,px:{value:1},a:{value:1}},dust=new T.Points(dg,new T.ShaderMaterial({uniforms:UD,transparent:true,depthWrite:false,blending:T.AdditiveBlending,vertexShader:`uniform float time,px,kr;varying float a;void main(){vec3 p=position;p.x+=sin(time*.13+p.y*3.)*.3;p.y=${FL.toFixed(1)}+mod(p.y+time*.05+1.5,6.);p.z+=cos(time*.11+p.x*2.)*.3;vec4 v=viewMatrix*vec4(p,1.);float z=-v.z,bl=abs(z-4.5)*.013;gl_PointSize=min(px*(.011+bl)/z,px*.045);a=clamp(.011*.011/((.011+bl)*(.011+bl))*3.,.012,.7)*smoothstep(.2,1.2,z)*mix(1.,smoothstep(4.6,6.,z),kr);gl_Position=projectionMatrix*v;}`,fragmentShader:`uniform float a;varying float b;void main(){}`}));
  dust.material.fragmentShader=`varying float a;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.6,.72,1.)*a*smoothstep(1.,.55,r),1.);}`;dust.frustumCulled=false;sc.add(dust);
  // poświata, winieta, ziarno
  const rt=(w,h,s=0)=>new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:s,depthBuffer:s>0});let r0,b1,b2,b3,b4;const quad=new T.Mesh(new T.PlaneGeometry(2,2)),qs=new T.Scene,qc=new T.OrthographicCamera(-1,1,1,-1,0,1);quad.frustumCulled=false;qs.add(quad);
@@ -97,7 +105,7 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  // ujęcia: oko, cel, przesunięcie roju, obrót, barwa, chmura, żar, snop, biurko, wielkość ziaren
  // x: przesunięcie kadru w poziomie na szerokim ekranie, w: kamera krąży wokół kształtu, L: kierunek światła, n: cień
  const J=[
- {e:[0,.1,5.9],l:[0,-.3,0],o:[0,.06,0],x:-1.2,r:-.3,c:[.95,.98,1.08],g:0,m:0,k:0,b:.35,d:0,z:1,n:.5,L:[-.8,.36,.5],p:.9},
+ {e:[0,.1,5.9],l:[0,-.3,0],o:[0,.06,0],x:-1.2,r:-.78,c:[.7,.85,1.05],g:0,m:0,k:0,b:.12,d:0,z:1,n:.5,L:[-1,.3,-.16],p:.9},
  {e:[0,.35,8.2],l:[0,.0,0],o:[0,1.35,0],r:.3,c:[.82,.9,1.05],g:0,m:1,k:.6,b:1,d:1,z:1},
  {e:[0,.8,6.3],l:[0,-.78,0],o:[0,0,0],x:-1.45,r:-.42,c:[.78,.88,1.1],g:0,m:0,k:0,b:.12,d:0,z:1,w:1,p:1.08},
  {e:[0,.1,6.0],l:[0,-.06,0],o:[0,.06,0],x:-1.05,r:-.38,c:[.8,.72,1.15],g:0,m:0,k:0,b:.12,d:0,z:1,w:1,p:1.22},
@@ -128,10 +136,11 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
   if(solo!=null){kb=solo;if(intro<1){ka=1;u=ez(intro)}else{ka=solo;u=0}U.ca.value=ka===1?1:J[solo].m;U.cb.value=J[solo].m}
   if(ka!==lk){lk=ka;tpv=u}if(!TX[ka])chce(ka,1);if(!TX[kb])chce(kb,1);const A=TX[ka]||TX[kb]||TX[1]||pusty,B=TX[kb]||A;U.za.value=A[2];U.zb.value=B[2];U.PA.value=A[0];U.QA.value=A[1];U.PB.value=B[0];U.QB.value=B[1];
   U.tp.value=mix(tpv,u,.35);tpv=u;U.t.value=u;if(calm)U.tp.value=u;U.time.value=time;
-  const sway=calm?0:Math.sin(time*.22)*.16;U.rot.value=mix(a.r,b.r,c)*(1-gr*.8)+(sway+ptr.cx*(ps<.9?.75:.42))*(1-mix(a.m,b.m,c));
+  const kr=kb===0?cl((u-.8)/.2):ka===0?1-cl(u/.22):0;U.kr.value=ez(kr);if(gl0){gl0.visible=kr>.01}
+  const sway=calm?0:Math.sin(time*.22)*.16;U.rot.value=mix(a.r,b.r,c)*(1-gr*.8)+(sway+ptr.cx*(ps<.9?mix(.75,.4,kr):.42))*(1-mix(a.m,b.m,c));
   U.off.value.set(mix(a.o[0],b.o[0],c),mix(a.o[1],b.o[1],c)+(calm?0:Math.sin(time*.6)*.03*mix(a.g+a.m,b.g+b.m,c)),mix(a.o[2],b.o[2],c));
   if(bed)U.cloth.value.lerp(bed,.08);U.amb.value=mix(a.n||.8,b.n||.8,c);U.tint.value.setRGB(mix(a.c[0],b.c[0],c),mix(a.c[1],b.c[1],c),mix(a.c[2],b.c[2],c));U.grad.value=gr;const near=Math.abs(t-.5)*2;lit=mix(lit,near>.93?1:0,calm?1:1-Math.pow(near>.93?.22:.0005,dt/1000));U.lit.value=lit<.62&&!calm?lit*(.55+.45*Math.sin(time*31)*Math.sin(time*17.3)):lit;U.core.value=L(a,b,'k',c);const prt=cam.aspect<.8;const da=a.L||KEY,db=b.L||KEY;for(let q=0;q<3;q++)U.kd.value.setComponent(q,mix(mix(da[q],db[q],c),KEY[q],gr));U.fog.value=prt?.025:.1;U.sz.value=L(a,b,'z',c)*zag;
-  UB.a.value=L(a,b,'b',c)*1.25;const dk=L(a,b,'d',c);desk.visible=dk>.02;UF.lamp.value=dk;UF.desk.value.copy(desk.position);desk.position.y=FL-(1-ez(cl(dk*1.6)))*1.4;UF.glow.value=1;
+  UB.a.value=L(a,b,'b',c)*1.25;const dk=L(a,b,'d',c);desk.visible=dk>.02;UF.lamp.value=dk;UF.desk.value.copy(desk.position);desk.position.y=FL-(1-ez(cl(dk*1.6)))*1.4;UF.glow.value=1-.7*U.kr.value;
   ptr.cx+=(cl(ptr.x,-1,1)*ptr.f-ptr.cx)*.05;ptr.cy+=(cl(ptr.y,-1,1)*ptr.f-ptr.cy)*.05;
   v0.set(mix(a.e[0],b.e[0],c),mix(a.e[1],b.e[1],c),mix(a.e[2],b.e[2],c));v1.set(mix(a.l[0],b.l[0],c),mix(a.l[1],b.l[1],c),mix(a.l[2],b.l[2],c));
   if(!prt){const sx=mix(a.x||0,b.x||0,c)*cl((cam.aspect-.8)*1.6);v0.x+=sx;v1.x+=sx}
