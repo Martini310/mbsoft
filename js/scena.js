@@ -97,7 +97,7 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  // ujęcia: oko, cel, przesunięcie roju, obrót, barwa, chmura, żar, snop, biurko, wielkość ziaren
  // x: przesunięcie kadru w poziomie na szerokim ekranie, w: kamera krąży wokół kształtu, L: kierunek światła, n: cień
  const J=[
- {e:[0,.1,5.9],l:[0,-.3,0],o:[0,.06,0],x:-1.2,r:-.3,c:[.95,.98,1.08],g:0,m:0,k:0,b:.35,d:0,z:1,n:.42,L:[-.86,.5,.34],p:.9},
+ {e:[0,.1,5.9],l:[0,-.3,0],o:[0,.06,0],x:-1.2,r:-.3,c:[.95,.98,1.08],g:0,m:0,k:0,b:.35,d:0,z:1,n:.5,L:[-.9,.58,.24],p:.9},
  {e:[0,.35,8.2],l:[0,.0,0],o:[0,1.35,0],r:.3,c:[.82,.9,1.05],g:0,m:1,k:.6,b:1,d:1,z:1},
  {e:[0,.8,6.3],l:[0,-.78,0],o:[0,0,0],x:-1.45,r:-.42,c:[.78,.88,1.1],g:0,m:0,k:0,b:.12,d:0,z:1,w:1,p:1.08},
  {e:[0,.1,6.0],l:[0,-.06,0],o:[0,.06,0],x:-1.05,r:-.38,c:[.8,.72,1.15],g:0,m:0,k:0,b:.12,d:0,z:1,w:1,p:1.22},
