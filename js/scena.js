@@ -24,7 +24,7 @@ export async function start(cv,opt={}){
  const BL=[];const pokaz=()=>{if(/(^|\.)mbsoft\.pl$/.test(location.hostname))return;const e=document.createElement('p');e.style.cssText='position:fixed;left:12px;bottom:12px;z-index:9;margin:0;padding:10px 14px;background:#fff;color:#000;font:14px/1.4 monospace;max-width:90vw';e.textContent='Usterka sceny: '+(BL.join(' | ')||'brak odpowiedzi')+' | '+navigator.userAgent;document.body.append(e)};setTimeout(()=>TX[1]&&TX[solo??MK]||pokaz(),16000);cv.addEventListener('webglcontextlost',()=>{BL.push('utracony kontekst WebGL');pokaz()});
  R.debug.onShaderError=(gl,p,a,b)=>{BL.push('shader '+gl.getProgramInfoLog(p)+' '+gl.getShaderInfoLog(a)+' '+gl.getShaderInfoLog(b));console.error(BL.at(-1));pokaz()};
  const KEY=[-.62,.78,.62];
- const U={PA:{value:null},PB:{value:null},QA:{value:null},QB:{value:null},kd:{value:V(...KEY)},amb:{value:1},t:{value:0},tp:{value:0},time:{value:0},ca:{value:0},cb:{value:0},za:{value:.007},zb:{value:.007},rot:{value:0},off:{value:V(0,0,0)},mir:{value:0},m:{value:V(0,0,9)},mf:{value:0},sz:{value:1},grad:{value:1},tint:{value:new T.Color(1,1,1)},cloth:{value:new T.Color('#838a8f')},core:{value:0},fog:{value:.1},lit:{value:1},kr:{value:0},gz:{value:new T.Vector2(-.13,0)},mr:{value:0},ga:{value:0},gb:{value:0},eye:{value:V(0,0,0)}};
+ const U={PA:{value:null},PB:{value:null},QA:{value:null},QB:{value:null},kd:{value:V(...KEY)},amb:{value:1},t:{value:0},tp:{value:0},time:{value:0},ca:{value:0},cb:{value:0},za:{value:.007},zb:{value:.007},rot:{value:0},off:{value:V(0,0,0)},mir:{value:0},m:{value:V(0,0,9)},mf:{value:0},sz:{value:1},grad:{value:1},tint:{value:new T.Color(1,1,1)},cloth:{value:new T.Color('#838a8f')},core:{value:0},fog:{value:.1},lit:{value:1},kr:{value:0},gz:{value:new T.Vector2(-.04,0)},mr:{value:0},ga:{value:0},gb:{value:0},eye:{value:V(0,0,0)}};
  const g=new T.InstancedBufferGeometry;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));g.setIndex([0,1,2,0,2,3]);const id=new Float32Array(N),rn=new Float32Array(N*2);for(let i=0;i<N;i++){const j=Math.floor(rnd()*(i+1));id[i]=id[j];id[j]=i;rn[i*2]=rnd();rn[i*2+1]=rnd()}
  g.setAttribute('id',new T.InstancedBufferAttribute(id,1));g.setAttribute('rn',new T.InstancedBufferAttribute(rn,2));g.instanceCount=N;
 const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
@@ -100,7 +100,7 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
    vec2 Q=(ce-o.xy)/o.w;KSZT(Q)if(Q.y>u0+.10||Q.y<dn-.10||abs(Q.x)>1.05)return;
    float we=step(Q.y,up-.045)*step(dn+.02,Q.y)*step(abs(Q.x),.94),lin=smoothstep(.0,.09,abs(Q.y-up-.01));
    vec3 k1=mix(sk*1.9*lin,vec3(.90,.97,1.)*galka(vec3(ce,p.z),rd,o,yc,lk,mix(.35,1.,smoothstep(0.,.26,up-Q.y)))*1.9,we);c=mix(c,max(c,k1),kr0);}
-  void main(){vec3 sk=styl(normalize(n+vec3(0.,0.,1e-4)),k.x*1.2,k.y,clamp(k.z,0.,1.)),c=sk*.24,rd=normalize(hd);float lk=.55+.75*clamp(k.z,0.,1.);${wo}gl_FragColor=vec4(c,kr*smoothstep(-1.72,-1.2,w.y));}`}));gl0.frustumCulled=false;gl0.visible=false;sc.add(gl0)}
+  void main(){vec3 sk=styl(normalize(n+vec3(0.,0.,1e-4)),k.x*1.2,k.y,clamp(k.z,0.,1.)),c=sk*.24,rd=normalize(hd);float lk=1.05+.6*clamp(k.z,0.,1.);${wo}gl_FragColor=vec4(c,kr*smoothstep(-1.72,-1.2,w.y));}`}));gl0.frustumCulled=false;gl0.visible=false;sc.add(gl0)}
  // mokra podłoga
  const UF={off:U.off,time:U.time,lamp:{value:0},glow:{value:1},eye:U.eye,tint:U.tint,grad:U.grad,desk:{value:V(0,0,0)}};
  const floor=new T.Mesh(new T.PlaneGeometry(60,60).rotateX(-Math.PI/2),new T.ShaderMaterial({uniforms:UF,transparent:true,vertexShader:`varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,fragmentShader:`precision highp float;uniform vec3 off,eye,tint,desk;uniform float lamp,glow,grad;varying vec3 w;
@@ -137,7 +137,7 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  // ujęcia: oko, cel, przesunięcie roju, obrót, barwa, chmura, żar, snop, biurko, wielkość ziaren
  // x: przesunięcie kadru w poziomie na szerokim ekranie, w: kamera krąży wokół kształtu, L: kierunek światła, n: cień
  const J=[
- {e:[0,.1,5.9],l:[0,-.3,0],o:[0,.06,0],x:-1.2,r:-.78,c:[.7,.85,1.05],g:0,m:0,k:0,b:.12,d:0,z:1,n:.5,L:[-1,.3,-.16],p:.9},
+ {e:[0,.1,5.9],l:[0,-.3,0],o:[0,.06,0],x:-1.2,r:-.52,c:[.7,.85,1.05],g:0,m:0,k:0,b:.12,d:0,z:1,n:.5,L:[-1,.36,.12],p:.9},
  {e:[0,.35,8.2],l:[0,.0,0],o:[0,1.35,0],r:.3,c:[.82,.9,1.05],g:0,m:1,k:.6,b:1,d:1,z:1},
  {e:[0,.8,6.3],l:[0,-.78,0],o:[0,0,0],x:-1.45,r:-.42,c:[.78,.88,1.1],g:0,m:0,k:0,b:.12,d:0,z:1,w:1,p:1.08},
  {e:[0,.1,6.0],l:[0,-.06,0],o:[0,.06,0],x:-1.05,r:-.38,c:[.8,.72,1.15],g:0,m:0,k:0,b:.12,d:0,z:1,w:1,p:1.22},
@@ -170,7 +170,7 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
   U.tp.value=mix(tpv,u,.35);tpv=u;U.t.value=u;if(calm)U.tp.value=u;U.time.value=time;
   const kr=kb===0?cl((u-.8)/.2):ka===0?1-cl(u/.22):0;U.kr.value=ez(kr);if(gl0){gl0.visible=kr>.01}
   // spojrzenie podąża za kursorem, co kilka sekund mrugnięcie
-  if(kr>.01){const c0=calm?0:1,sk=Math.floor(time/1.7),dr=q=>(Math.sin(sk*q)*43758.5%1)*.025*c0;U.gz.value.x+=(-.13+ptr.cx*.09+dr(12.9)-U.gz.value.x)*.16;U.gz.value.y+=(.02+ptr.cy*.10+dr(78.2)-U.gz.value.y)*.16;const mt=(time%4.7)/.2;U.mr.value=c0&&!opt.still&&mt<1?Math.sin(mt*Math.PI)**.7:0}
+  if(kr>.01){const c0=calm?0:1,sk=Math.floor(time/1.7),dr=q=>(Math.sin(sk*q)*43758.5%1)*.025*c0;U.gz.value.x+=(-.04+ptr.cx*.10+dr(12.9)-U.gz.value.x)*.16;U.gz.value.y+=(.02+ptr.cy*.10+dr(78.2)-U.gz.value.y)*.16;const mt=(time%4.7)/.2;U.mr.value=c0&&!opt.still&&mt<1?Math.sin(mt*Math.PI)**.7:0}
   const sway=calm?0:Math.sin(time*.22)*.16;U.rot.value=mix(a.r,b.r,c)*(1-gr*.8)+(sway+ptr.cx*(ps<.9?mix(.75,.4,kr):.42))*(1-mix(a.m,b.m,c));
   U.off.value.set(mix(a.o[0],b.o[0],c),mix(a.o[1],b.o[1],c)+(calm?0:Math.sin(time*.6)*.03*mix(a.g+a.m,b.g+b.m,c)),mix(a.o[2],b.o[2],c));
   if(bed)U.cloth.value.lerp(bed,.08);U.amb.value=mix(a.n||.8,b.n||.8,c);U.tint.value.setRGB(mix(a.c[0],b.c[0],c),mix(a.c[1],b.c[1],c),mix(a.c[2],b.c[2],c));U.grad.value=gr;const near=Math.abs(t-.5)*2;lit=mix(lit,near>.93?1:0,calm?1:1-Math.pow(near>.93?.22:.0005,dt/1000));U.lit.value=lit<.62&&!calm?lit*(.55+.45*Math.sin(time*31)*Math.sin(time*17.3)):lit;U.core.value=L(a,b,'k',c);const prt=cam.aspect<.8;const da=a.L||KEY,db=b.L||KEY;for(let q=0;q<3;q++)U.kd.value.setComponent(q,mix(mix(da[q],db[q],c),KEY[q],gr));U.fog.value=prt?.025:.1;U.sz.value=L(a,b,'z',c)*mix(zag,1,U.kr.value);
