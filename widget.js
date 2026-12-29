@@ -27,9 +27,9 @@
   ];
 
   // How many letters to skip, where to put the rest, and the logo width. The ribbon already reads
-  // as "MB", so by default only "Soft" follows it, enlarged and standing on the ribbon's baseline.
+  // as "MB", so by default only "Soft" follows it, enlarged and centred on the ribbon.
   const VARIANTS = {
-    short: { skip: 2, x: -740, y: -39.5, scale: 1.3, width: 1113 },
+    short: { skip: 2, x: -740, y: -60.75, scale: 1.3, width: 1113 },
     full: { skip: 0, x: 0, y: 0, scale: 1, width: 1424.8 },
     mark: { skip: WORD.length, width: 474 },
   };
