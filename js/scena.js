@@ -1,6 +1,6 @@
 import * as T from 'three';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=Math.min(innerWidth,innerHeight)<620;
-const W=small?344:400,N=W*W,FL=-1.5,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ez=t=>t*t*(3-2*t);
+const W=small?344:384,N=W*W,FL=-1.5,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ez=t=>t*t*(3-2*t);
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 
@@ -128,8 +128,8 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
  const pv=`varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`,pass=(f,u)=>new T.ShaderMaterial({uniforms:u,vertexShader:pv,fragmentShader:f,depthTest:false,depthWrite:false});
  const down=pass(`uniform sampler2D s;uniform vec2 d;uniform float k;varying vec2 u;void main(){vec3 c=vec3(0.);for(int i=-1;i<=1;i+=2)for(int j=-1;j<=1;j+=2)c+=min(texture2D(s,u+d*vec2(i,j)).rgb,vec3(6.));c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*mix(1.,smoothstep(.6,1.7,l),k),1.);}`,{s:{value:null},d:{value:new T.Vector2},k:{value:1}});
  const blur=pass(`uniform sampler2D s;uniform vec2 d;varying vec2 u;void main(){vec3 c=texture2D(s,u).rgb*.1964;c+=(texture2D(s,u+d*1.411).rgb+texture2D(s,u-d*1.411).rgb)*.2969;c+=(texture2D(s,u+d*3.294).rgb+texture2D(s,u-d*3.294).rgb)*.0945;c+=(texture2D(s,u+d*5.176).rgb+texture2D(s,u-d*5.176).rgb)*.0104;gl_FragColor=vec4(c,1.);}`,{s:{value:null},d:{value:new T.Vector2}});
- const comp=pass(`uniform sampler2D s,a,b;uniform float t,f;varying vec2 u;float h(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
- void main(){vec2 v=u-.5;float r=dot(v,v);vec3 c=vec3(texture2D(s,u+v*r*.010).r,texture2D(s,u).g,texture2D(s,u-v*r*.010).b);c+=texture2D(a,u).rgb*.32+texture2D(b,u).rgb*.42;c*=1.-r*.85;c*=f;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(max(c,0.),vec3(1./2.2));c+=(h(u*vec2(913.,717.)+t)-.5)*.028;gl_FragColor=vec4(c,1.);}`,{s:{value:null},a:{value:null},b:{value:null},t:{value:0},f:{value:0}});
+ const comp=pass(`uniform sampler2D s,a,b;uniform float t,f,kr;varying vec2 u;float h(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
+ void main(){vec2 v=u-.5;float r=dot(v,v),ab=.010-.009*kr;vec3 c=vec3(texture2D(s,u+v*r*ab).r,texture2D(s,u).g,texture2D(s,u-v*r*ab).b);c+=texture2D(a,u).rgb*.32+texture2D(b,u).rgb*.42;c*=1.-r*.85;c*=f;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(max(c,0.),vec3(1./2.2));c+=(h(u*vec2(913.,717.)+t)-.5)*.028;gl_FragColor=vec4(c,1.);}`,{s:{value:null},a:{value:null},b:{value:null},t:{value:0},f:{value:0},kr:U.kr});
  const run=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(qs,qc)};
  let dpr=Math.min(devicePixelRatio,small?2.4:1.5),w=0,h=0;
  function size(){w=cv.clientWidth;h=cv.clientHeight;R.setPixelRatio(dpr);R.setSize(w,h,false);const a=Math.round(w*dpr),b=Math.round(h*dpr);[r0,b1,b2,b3,b4].forEach(x=>x&&x.dispose());r0=rt(a,b,4);b1=rt(a>>2,b>>2);b2=rt(a>>2,b>>2);b3=rt(a>>4,b>>4);b4=rt(a>>4,b>>4);UD.px.value=b/(2*Math.tan(cam.fov*Math.PI/360))*1;cam.aspect=w/h;cam.updateProjectionMatrix()}

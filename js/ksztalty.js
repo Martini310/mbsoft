@@ -40,7 +40,7 @@ function swiatlo(D,N,L){let a=[9,9,9],b=[-9,-9,-9];for(let i=0;i<N;i++)for(let k
 const ak=[[38,92,255],[226,52,226],[228,73,31],[192,143,92],[255,201,135],[95,138,82],[135,147,163]];
 function chmura(N,R,sq){const D=new Float32Array(N*12);for(let i=0;i<N;i++){const u=rnd()*2-1,a=rnd()*6.2832,s=Math.sqrt(1-u*u),x=s*Math.cos(a),y=u,z=s*Math.sin(a);const w=.62+.3*Math.sin(x*3.1+1.7*Math.sin(y*2.3))+.26*Math.sin(z*3.7+y*2.1+1)+.2*Math.sin(y*5.1+x*2.7),r=R*w*(.45+.55*Math.cbrt(rnd()))*(rnd()<.16?1.15+rnd()**2*1.5:1),c=rnd()<.07?ak[Math.floor(rnd()*7)]:[92+rnd()*62,102+rnd()*62,132+rnd()*66],o=i*12;D.set([x*r,y*r*sq,z*r,x,y,z,...c,0,0],o)}return D}
 // pasemka włosów: drobiny gęsto wzdłuż krzywej, przy skórze ciemniej, na końcu jaśniej
-function wlosy(h,D,O,N,n,W,wn,wt,wsh){const M=h.w,cum=new Float64Array(M),d=(a,b,i)=>Math.hypot(a[i]-b[i],a[i+1]-b[i+1],a[i+2]-b[i+2]);let S=0;for(let i=0;i<M;i++)cum[i]=S+=(d(W[0],W[1],i*3)+d(W[1],W[2],i*3))**.72; // krótkie włoski też dostają po kilka drobin
+function wlosy(h,D,O,N,n,W,wn,wt,wsh){const M=h.w,cum=new Float64Array(M),d=(a,b,i)=>Math.hypot(a[i]-b[i],a[i+1]-b[i+1],a[i+2]-b[i+2]);let S=0;for(let i=0;i<M;i++)cum[i]=S+=(d(W[0],W[1],i*3)+d(W[1],W[2],i*3))**.8; // krótkie włoski też dostają po kilka drobin
 
  let j=0;for(let i=n;i<N;i++){const s=(i-n+.5)/(N-n)*S;while(j<M-1&&cum[j]<s)j++;const a=j?cum[j-1]:0,t=cl((s-a)/(cum[j]-a||1)),q=i*12,o=j*3,u=1-t,p=[],g=[];for(let k=0;k<3;k++){const A=W[0][o+k],B=W[1][o+k],C=W[2][o+k];p[k]=(A*u*u+2*B*u*t+C*t*t)*h.s;g[k]=(B-A)*u+(C-B)*t}
   const gl=Math.hypot(...g)||1,L=h.L,gd=(g[0]*L[0]+g[1]*L[1]+g[2]*L[2])/gl,v=[0,1,2].map(k=>wn[o+k]/127*.75+(L[k]-g[k]/gl*gd)*.45),vl=Math.hypot(...v)||1,c=wt[j]*(.62+.5*t);
