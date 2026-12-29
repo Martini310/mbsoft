@@ -29,8 +29,8 @@
   // How many letters to skip, where to put the rest, and the logo width. The ribbon already reads
   // as "MB", so by default only "Soft" follows it, enlarged and standing on the ribbon's baseline.
   const VARIANTS = {
-    short: { skip: 2, transform: 'translate(-740 -39.5) scale(1.3)', width: 1113 },
-    full: { skip: 0, width: 1424.8 },
+    short: { skip: 2, x: -740, y: -39.5, scale: 1.3, width: 1113 },
+    full: { skip: 0, x: 0, y: 0, scale: 1, width: 1424.8 },
     mark: { skip: WORD.length, width: 474 },
   };
 
@@ -72,8 +72,12 @@
     a[data-theme=black] { --ink: #0F1123; --soft: #0F1123; }
     a:hover { color: var(--ink); }
     a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-    svg { display: block; flex: none; height: var(--size, 22px); width: auto; overflow: visible; }
-    .word { fill: var(--ink); }
+    .logo { position: relative; display: block; flex: none; }
+    canvas { position: absolute; pointer-events: none; transition: opacity .2s .15s; }
+    canvas.done { opacity: 0; }
+    svg { display: block; height: var(--size, 22px); width: auto; overflow: visible; }
+    .word { fill: var(--ink); transition: opacity .2s; }
+    .dots .word { opacity: 0; }
     a[data-theme=white] .shape, a[data-theme=black] .shape { fill: var(--ink); }
     .waiting svg { opacity: 0; }
 
@@ -83,18 +87,10 @@
     .draw .s1 { animation-delay: .25s; } .draw .s2 { animation-delay: .45s; }
     .draw .s3 { animation-delay: .65s; } .draw .s4 { animation-delay: 1.15s; animation-duration: .5s; }
     .draw .s5 { animation-delay: .8s; }
-    .intro .word path { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
-    ${WORD.map((_, i) => `.intro .word path:nth-child(${i + 1}) { animation-delay: ${(1.2 + i * 0.05).toFixed(2)}s; }`).join(' ')}
     @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-    @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
-    @media print { .waiting svg { opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) {
-      .waiting svg { opacity: 1; }
-      .draw g { mask: none !important; }
-      .draw .stroke, .intro .word path { animation: none; }
-    }`;
+    @media print { .waiting svg, .dots .word { opacity: 1; } canvas { display: none; } }`;
 
-  const logo = ({ skip, transform, width }) => {
+  const logo = ({ skip, x, y, scale, width }) => {
     let stroke = 0;
     const masks = RIBBON.map(([id, strokes]) =>
       `<mask id="m-${id}" maskUnits="userSpaceOnUse" x="0" y="40" width="520" height="320">${strokes.map(([d, thickness]) =>
@@ -105,7 +101,7 @@
     const ribbon = RIBBON.map(([id, , shapes]) =>
       `<g class="${id}">${shapes.map(([fill, d]) => `<path class="shape" fill="url(#g-${fill})" d="${d}"/>`).join('')}</g>`).join('');
     const letters = WORD.slice(skip).map((d) => `<path d="${d}"/>`).join('');
-    const word = letters && `<g class="word"${transform ? ` transform="${transform}"` : ''}>${letters}</g>`;
+    const word = letters && `<g class="word" transform="translate(${x} ${y}) scale(${scale})">${letters}</g>`;
     return `<svg viewBox="26 70 ${width} 265" aria-hidden="true" focusable="false"><defs>${gradients}${masks}</defs>${ribbon}${word}</svg>`;
   };
 
@@ -128,6 +124,75 @@
     });
     return 0.2126 * x + 0.7152 * y + 0.0722 * z;
   };
+
+  // Dots that build the word, in the same manner as the ones on mbsoft.pl.
+  // Coordinates are those of the logo's viewBox.
+  const STEP = 11;
+  const BLEED = 110;
+  const VIOLET = [168, 48, 236];
+  const samples = {};
+  const samplePoints = (key, paths, { x, y, scale }) => {
+    if (samples[key]) return samples[key];
+    const canvas = Object.assign(document.createElement('canvas'), { width: 713, height: 133 });
+    const context = canvas.getContext('2d', { willReadFrequently: true });
+    context.setTransform(scale / 2, 0, 0, scale / 2, (x - 26) / 2, (y - 70) / 2);
+    paths.forEach((d) => context.fill(new Path2D(d)));
+    const { data } = context.getImageData(0, 0, 713, 133);
+    const points = [];
+    for (let row = 0, py = STEP / 2; py < 265; py += STEP * 0.866, row++) {
+      for (let px = row % 2 ? STEP : STEP / 2; px < 1425; px += STEP) {
+        if (data[((py >> 1) * 713 + (px >> 1)) * 4 + 3] > 110) points.push([px + 26, py + 70]);
+      }
+    }
+    return (samples[key] = points);
+  };
+
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  const ease = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+
+  // intro: dots leave the "B" of the ribbon and settle into the word; otherwise the word scatters and returns
+  const dotPainter = (canvas, variant, name, intro) => {
+    const targets = samplePoints(name, WORD.slice(variant.skip), variant);
+    const ribbon = samplePoints('ribbon', RIBBON.slice(3).flatMap(([, , shapes]) => shapes.map(([, d]) => d)), { x: 0, y: 0, scale: 1 });
+    const left = Math.min(...targets.map(([x]) => x));
+    const span = Math.max(...targets.map(([x]) => x)) - left;
+    const dots = targets.map(([x, y]) => {
+      const random = Math.random();
+      const [fromX, fromY] = intro ? ribbon[Math.floor(Math.random() * ribbon.length)] : [x, y];
+      return { x, y, fromX, fromY, random, delay: ((x - left) / span) * 0.45 + random * 0.25, reach: intro ? 15 + random * 45 : 25 + random * 60 };
+    });
+    const context = canvas.getContext('2d');
+    const unit = canvas.height / (265 + 2 * BLEED);
+
+    return (progress, ink, accent) => {
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.setTransform(unit, 0, 0, unit, (BLEED - 26) * unit, (BLEED - 70) * unit);
+      const byColor = {};
+      for (const dot of dots) {
+        const e = ease(clamp(progress * 1.7 - dot.delay));
+        if (intro && !e) continue;
+        const flight = Math.sin(e * Math.PI);
+        const angle = dot.random * 6.283;
+        const x = dot.fromX + (dot.x - dot.fromX) * e + Math.cos(angle + dot.y * 0.02) * flight * dot.reach;
+        const y = dot.fromY + (dot.y - dot.fromY) * e + Math.sin(angle + dot.x * 0.02) * flight * dot.reach;
+        const shade = Math.round((intro ? e : 1 - flight * 0.8) * 8);
+        (byColor[shade] = byColor[shade] || []).push(x, y, STEP * 0.5 * (1 - flight * 0.3) * (intro ? Math.min(1, e * 12) : 1));
+      }
+      for (const shade in byColor) {
+        const list = byColor[shade];
+        context.fillStyle = `rgb(${accent.map((v, i) => Math.round(v + (ink[i] - v) * (shade / 8)))})`;
+        context.beginPath();
+        for (let i = 0; i < list.length; i += 3) {
+          context.moveTo(list[i] + list[i + 2], list[i + 1]);
+          context.arc(list[i], list[i + 1], list[i + 2], 0, 6.2832);
+        }
+        context.fill();
+      }
+    };
+  };
+
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Full-colour logo on clearly light or dark backgrounds, one-colour logo on anything in between
   const detectTheme = (host) => {
@@ -171,16 +236,19 @@
       watchPage();
       if (!this.shadowRoot) this.build();
       this.render();
+      if (!this.shown && window.IntersectionObserver && !reducedMotion()) this.link.classList.add('waiting', 'dots');
+      const start = () => {
+        if (this.isConnected && this.link.classList.contains('waiting')) this.waitUntilSeen();
+      };
+      if (document.readyState !== 'loading') return start();
       // While the page is still being parsed, the link inside may not exist yet
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => this.render(), { once: true });
-      }
-      if (!this.shown) this.waitUntilSeen();
+      document.addEventListener('DOMContentLoaded', () => { this.render(); start(); }, { once: true });
     }
 
     disconnectedCallback() {
       badges.delete(this);
       this.seen?.disconnect();
+      cancelAnimationFrame(this.frame);
     }
 
     attributeChangedCallback() {
@@ -200,11 +268,7 @@
       this.link = root.appendChild(document.createElement('a'));
       this.link.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') this.play(false); });
       this.link.addEventListener('animationend', (event) => {
-        const strokes = this.link.querySelectorAll('.stroke');
-        const letters = this.link.querySelectorAll('.word path');
-        const intro = this.link.classList.contains('intro') && letters.length;
-        const last = intro ? letters[letters.length - 1] : strokes[4];
-        if (event.target === last) this.link.classList.remove('draw', 'intro');
+        if (event.target.matches('.s4')) this.link.classList.remove('draw');
       });
     }
 
@@ -224,7 +288,13 @@
       if (size) this.style.setProperty('--size', `${Math.min(64, Math.max(14, size))}px`);
       else this.style.removeProperty('--size');
 
-      link.innerHTML = logo(VARIANTS[this.getAttribute('variant')] || VARIANTS.short);
+      const variant = this.getAttribute('variant');
+      this.variant = VARIANTS[variant] ? variant : 'short';
+      cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      link.classList.remove('draw');
+      if (!link.classList.contains('waiting')) link.classList.remove('dots');
+      link.innerHTML = `<span class="logo">${logo(VARIANTS[this.variant])}</span>`;
       if (label) {
         const text = document.createElement('span');
         text.textContent = label;
@@ -239,8 +309,7 @@
     }
 
     waitUntilSeen() {
-      if (!window.IntersectionObserver) return;
-      this.link.classList.add('waiting');
+      this.seen?.disconnect();
       this.seen = new IntersectionObserver((entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         this.seen.disconnect();
@@ -252,12 +321,62 @@
       this.seen.observe(this);
     }
 
-    // intro: ribbon and letters; otherwise only the ribbon is drawn again
     play(intro) {
-      const classes = this.link.classList;
-      if (classes.contains('draw') || classes.contains('waiting') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      classes.add('draw');
-      if (intro) classes.add('intro');
+      const { link } = this;
+      if (this.frame || link.matches('.draw, .waiting') || reducedMotion()) {
+        if (intro) link.classList.remove('dots');
+        return;
+      }
+      link.classList.add('draw');
+      if (this.variant !== 'mark') this.playDots(intro);
+    }
+
+    playDots(intro) {
+      const { link } = this;
+      const box = link.querySelector('.logo');
+      const unit = box.offsetHeight / 265;
+      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      const variant = VARIANTS[this.variant];
+      const width = (variant.width + 2 * BLEED) * unit;
+      const height = (265 + 2 * BLEED) * unit;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      Object.assign(canvas.style, { left: `${-BLEED * unit}px`, top: `${-BLEED * unit}px`, width: `${width}px`, height: `${height}px` });
+
+      const paintDots = dotPainter(canvas, variant, this.variant, intro);
+      let theme, ink;
+      const paint = (progress) => {
+        // The page may switch themes while the dots are in flight
+        if (theme !== link.dataset.theme) {
+          theme = link.dataset.theme;
+          ink = readColor(getComputedStyle(link.querySelector('.word')).fill).slice(0, 3);
+        }
+        paintDots(progress, ink, theme === 'white' || theme === 'black' ? ink : VIOLET);
+      };
+      const delay = intro ? 850 : 0;
+      const duration = intro ? 1700 : 1400;
+      let begin;
+      const tick = (now) => {
+        begin = begin ?? now;
+        const elapsed = now - begin - delay;
+        paint(clamp(elapsed / duration));
+        if (elapsed >= duration) {
+          // Hand over to the sharp vector letters
+          link.classList.remove('dots');
+          canvas.className = 'done';
+        }
+        if (elapsed >= duration + 400) {
+          canvas.remove();
+          this.frame = 0;
+        } else {
+          this.frame = requestAnimationFrame(tick);
+        }
+      };
+      paint(0);
+      box.append(canvas);
+      link.classList.add('dots');
+      this.frame = requestAnimationFrame(tick);
     }
   }
 
