@@ -68,7 +68,7 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
       <option value="white">Białe</option>
       <option value="black">Czarne</option>
     </select></label>
-    <label>Wersja<select id="variant"><option value="">Pełne logo</option><option value="mark">Sam znak</option></select></label>
+    <label>Wersja<select id="variant"><option value="">Znak i „Soft”</option><option value="full">Znak i „MB Soft”</option><option value="mark">Sam znak</option></select></label>
     <label>Podpis przed logo<input id="label" value="Realizacja" maxlength="40" autocomplete="off"></label>
     <label>Wysokość logo: <output id="sizeOut">22</output> px<input id="size" type="range" min="16" max="48" value="22"></label>
   </form>
@@ -153,8 +153,10 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
     $('code').textContent = `<mbsoft-badge${attributes}>${fallback}${escape(text)}</a></mbsoft-badge>\n<script src="https://www.mbsoft.pl/widget.js" async><\/script>`;
 
     const mono = theme === 'white' || theme === 'black';
-    const file = mono ? `logo-${theme}` : variant ? 'mark' : `logo-on-${theme || 'light'}`;
-    const width = Math.round(size * (file === 'mark' ? 474 : 1424.8) / 265);
+    const name = variant === 'full' ? 'logo' : 'logo-short';
+    // There is no one-colour file with the mark alone, so white and black use the short logo
+    const file = mono ? `${name}-${theme}` : variant === 'mark' ? 'mark' : `${name}-on-${theme || 'light'}`;
+    const width = Math.round(size * (file === 'mark' ? 474 : variant === 'full' ? 1424.8 : 1113) / 265);
     $('plain').textContent = `${fallback}${label ? `${escape(label)} ` : ''}<img src="https://www.mbsoft.pl/assets/brand/${file}.svg" alt="MB Soft" width="${width}" height="${size}" style="vertical-align:middle"></a>`;
   };
   $('form').addEventListener('input', update);

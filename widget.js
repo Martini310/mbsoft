@@ -26,6 +26,14 @@
     'M1439.3 181.2L1409.9 181.2L1409.9 244.6Q1409.9 251.2 1413.1 254.2Q1416.3 257.1 1423.9 257.1L1423.9 257.1L1439.3 257.1L1439.3 285L1418.5 285Q1376.6 285 1376.6 244.3L1376.6 244.3L1376.6 181.2L1361.0 181.2L1361.0 154.0L1376.6 154.0L1376.6 121.7L1409.9 121.7L1409.9 154.0L1439.3 154.0L1439.3 181.2Z'
   ];
 
+  // How many letters to skip, where to put the rest, and the logo width. The ribbon already reads
+  // as "MB", so by default only "Soft" follows it, enlarged and standing on the ribbon's baseline.
+  const VARIANTS = {
+    short: { skip: 2, transform: 'translate(-740 -39.5) scale(1.3)', width: 1113 },
+    full: { skip: 0, width: 1424.8 },
+    mark: { skip: WORD.length, width: 474 },
+  };
+
   // Each ribbon segment: mask id, mask strokes (drawn during the animation), filled shapes
   const RIBBON = [
     ['stem', [['M53 345V90', 66]], [['a', 'M30 100L76 140V262C76 296 58 319 30 331Z']]],
@@ -86,18 +94,19 @@
       .draw .stroke, .intro .word path { animation: none; }
     }`;
 
-  const logo = (markOnly) => {
+  const logo = ({ skip, transform, width }) => {
     let stroke = 0;
     const masks = RIBBON.map(([id, strokes]) =>
-      `<mask id="m-${id}" maskUnits="userSpaceOnUse" x="0" y="40" width="520" height="320">${strokes.map(([d, width]) =>
-        `<path class="stroke s${stroke++}" pathLength="1" d="${d}" stroke-width="${width}"/>`).join('')}</mask>`).join('');
+      `<mask id="m-${id}" maskUnits="userSpaceOnUse" x="0" y="40" width="520" height="320">${strokes.map(([d, thickness]) =>
+        `<path class="stroke s${stroke++}" pathLength="1" d="${d}" stroke-width="${thickness}"/>`).join('')}</mask>`).join('');
     const gradients = Object.entries(GRADIENTS).map(([id, [x1, y1, x2, y2, ...stops]]) =>
       `<linearGradient id="g-${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map((color, i) =>
         `<stop offset="${i / 2}" stop-color="${color}"/>`).join('')}</linearGradient>`).join('');
     const ribbon = RIBBON.map(([id, , shapes]) =>
       `<g class="${id}">${shapes.map(([fill, d]) => `<path class="shape" fill="url(#g-${fill})" d="${d}"/>`).join('')}</g>`).join('');
-    const word = markOnly ? '' : `<g class="word">${WORD.map((d) => `<path d="${d}"/>`).join('')}</g>`;
-    return `<svg viewBox="26 70 ${markOnly ? 474 : 1424.8} 265" aria-hidden="true" focusable="false"><defs>${gradients}${masks}</defs>${ribbon}${word}</svg>`;
+    const letters = WORD.slice(skip).map((d) => `<path d="${d}"/>`).join('');
+    const word = letters && `<g class="word"${transform ? ` transform="${transform}"` : ''}>${letters}</g>`;
+    return `<svg viewBox="26 70 ${width} 265" aria-hidden="true" focusable="false"><defs>${gradients}${masks}</defs>${ribbon}${word}</svg>`;
   };
 
   // Reads any CSS colour (rgb, oklch, color()...) as [r, g, b, alpha] by painting one pixel
@@ -215,7 +224,7 @@
       if (size) this.style.setProperty('--size', `${Math.min(64, Math.max(14, size))}px`);
       else this.style.removeProperty('--size');
 
-      link.innerHTML = logo(this.getAttribute('variant') === 'mark');
+      link.innerHTML = logo(VARIANTS[this.getAttribute('variant')] || VARIANTS.short);
       if (label) {
         const text = document.createElement('span');
         text.textContent = label;
