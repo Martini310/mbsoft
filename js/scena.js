@@ -1,6 +1,6 @@
 import * as T from 'three';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,small=Math.min(innerWidth,innerHeight)<620;
-const W=small?320:368,N=W*W,FL=-1.5,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ez=t=>t*t*(3-2*t);
+const W=small?344:400,N=W*W,FL=-1.5,cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ez=t=>t*t*(3-2*t);
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 
@@ -83,13 +83,13 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
   // jasność gałki w punkcie p: białko, tęczówka, źrenica i mały odblask
   float galka(vec3 p,vec3 rd,vec4 o,float yc,float lk,float cie){
    float R=.83*o.w;vec3 C=vec3(o.x,o.y+o.w*yc,o.z-R-.035*o.w),e=p-C;float B=dot(e,rd),D=B*B-dot(e,e)+R*R;vec3 s=normalize(e+rd*(-B-sqrt(max(D,0.))));
-   vec3 G=normalize(cel+vec3(gz*4.,0.)-C),X=normalize(cross(vec3(0.,1.,0.),G)),Y=cross(G,X);vec2 t=vec2(dot(s,X),dot(s,Y));float r=length(t)/.50;
+   vec3 G=normalize(cel+vec3(gz*4.,0.)-C),X=normalize(cross(vec3(0.,1.,0.),G)),Y=cross(G,X);vec2 t=vec2(dot(s,X),dot(s,Y));float r=length(t)/.57;
    float cs=cos(rot),sn=sin(rot);vec3 S=s;S.xz=mat2(cs,-sn,sn,cs)*S.xz;vec3 Nv=normalize((viewMatrix*vec4(S,0.)).xyz);float ds=max(dot(Nv,vd(kd)),0.),pl=.4+.6*max(dot(Nv,normalize(vec3(-.4,.3,1.))),0.);
-   float bi=(pl*.050+ds*.13)*lk,te=(pl*.018+ds*.05)*lk*(.7+.6*smoothstep(-.3,.8,dot(t/.5,vec2(.55,-.75))));te*=1.-.75*smoothstep(.78,.98,r);te*=smoothstep(.30,.44,r);
+   float bi=(pl*.034+ds*.09)*lk,te=(pl*.018+ds*.05)*lk*(.7+.6*smoothstep(-.3,.8,dot(t/.5,vec2(.55,-.75))));te*=1.-.75*smoothstep(.78,.98,r);te*=smoothstep(.30,.44,r);
    float w=mix(te,bi,smoothstep(.94,1.06,r))*cie;return w+.34*smoothstep(.985,.996,dot(Nv,normalize(normalize(vec3(-.55,.62,.75))+vec3(0.,0.,1.))));}
   void oko(inout vec3 c,vec3 sk,vec3 p,vec3 rd,vec4 o,vec2 m,vec3 a,vec3 b,float lk){
    vec2 q=(p.xy-o.xy)/o.w;if(p.z<.2||abs(q.x)>1.2||abs(q.y)>.9)return;
-   #define KSZT(Q) x=clamp(Q.x,-1.,1.);z=1.-x*x;g=m.x+m.y*x;u0=g+z*(a.x+a.y*x+a.z*x*x)*.62;dn=g+z*(b.x+b.y*x+b.z*x*x)*.86;up=mix(u0,dn+.02,mr);
+   #define KSZT(Q) x=clamp(Q.x,-1.,1.);z=1.-x*x;g=m.x+m.y*x;u0=g+z*(a.x+a.y*x+a.z*x*x)*.56;dn=g+z*(b.x+b.y*x+b.z*x*x)*.86;up=mix(u0,dn+.02,mr);
    float x,z,g,u0,dn,up;KSZT(q)float yc=m.x+.5*(a.x+b.x),px=fwidth(q.y)+.02;
    float ot=smoothstep(-px,px,up-q.y)*smoothstep(-px,px,q.y-dn)*smoothstep(1.03,.93,abs(q.x));
    c*=1.-.45*exp(-pow((q.y-u0-.17-.05*z)/.05,2.))*z;
