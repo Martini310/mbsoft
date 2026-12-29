@@ -171,7 +171,7 @@ const g2=g.clone();g2.instanceCount=N>>1; // w odbiciu wystarczy połowa drobin
   const kr=kb===0?cl((u-.8)/.2):ka===0?1-cl(u/.22):0;U.kr.value=ez(kr);if(gl0){gl0.visible=kr>.01}
   // spojrzenie podąża za kursorem, co kilka sekund mrugnięcie
   if(kr>.01){const c0=calm?0:1,sk=Math.floor(time/1.7),dr=q=>(Math.sin(sk*q)*43758.5%1)*.025*c0;U.gz.value.x+=(-.04+ptr.cx*.10+dr(12.9)-U.gz.value.x)*.16;U.gz.value.y+=(.02+ptr.cy*.10+dr(78.2)-U.gz.value.y)*.16;const mt=(time%4.7)/.2;U.mr.value=c0&&!opt.still&&mt<1?Math.sin(mt*Math.PI)**.7:0}
-  const sway=calm?0:Math.sin(time*.22)*.16;U.rot.value=mix(a.r,b.r,c)*(1-gr*.8)+(sway+ptr.cx*(ps<.9?mix(.75,.4,kr):.42))*(1-mix(a.m,b.m,c));
+  const sway=calm?0:Math.sin(time*.22)*.16;U.rot.value=mix(a.r,b.r,c)*(1-gr*.8)+(sway*(1-.6*kr)+ptr.cx*(ps<.9?mix(.75,ptr.cx<0?.17:.28,kr):.42))*(1-mix(a.m,b.m,c));
   U.off.value.set(mix(a.o[0],b.o[0],c),mix(a.o[1],b.o[1],c)+(calm?0:Math.sin(time*.6)*.03*mix(a.g+a.m,b.g+b.m,c)),mix(a.o[2],b.o[2],c));
   if(bed)U.cloth.value.lerp(bed,.08);U.amb.value=mix(a.n||.8,b.n||.8,c);U.tint.value.setRGB(mix(a.c[0],b.c[0],c),mix(a.c[1],b.c[1],c),mix(a.c[2],b.c[2],c));U.grad.value=gr;const near=Math.abs(t-.5)*2;lit=mix(lit,near>.93?1:0,calm?1:1-Math.pow(near>.93?.22:.0005,dt/1000));U.lit.value=lit<.62&&!calm?lit*(.55+.45*Math.sin(time*31)*Math.sin(time*17.3)):lit;U.core.value=L(a,b,'k',c);const prt=cam.aspect<.8;const da=a.L||KEY,db=b.L||KEY;for(let q=0;q<3;q++)U.kd.value.setComponent(q,mix(mix(da[q],db[q],c),KEY[q],gr));U.fog.value=prt?.025:.1;U.sz.value=L(a,b,'z',c)*mix(zag,1,U.kr.value);
   UB.a.value=L(a,b,'b',c)*1.25;const dk=L(a,b,'d',c);desk.visible=dk>.02;UF.lamp.value=dk;UF.desk.value.copy(desk.position);desk.position.y=FL-(1-ez(cl(dk*1.6)))*1.4;UF.glow.value=1-.7*U.kr.value;
